@@ -1,5 +1,6 @@
 """Integration tests for web_search tool support."""
 
+import re
 from unittest.mock import MagicMock
 
 import pytest
@@ -129,7 +130,9 @@ def test_answer_strips_web_citation_markers(
 def test_cli_offers_web_search_by_default() -> None:
     result = CliRunner().invoke(app, ["--help"], terminal_width=200)
 
-    assert "--no-web-search" in result.output
+    # Rich colours the help on CI runners (e.g. GITHUB_ACTIONS); compare plain text.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    assert "--no-web-search" in plain
 
 
 def test_web_search_reads_only_allowlisted_domains_by_default(sample_document) -> None:

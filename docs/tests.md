@@ -59,3 +59,21 @@ Tests are automatically tagged based on their location:
 - `tests/integration/` → `@pytest.mark.integration`
 
 No manual decorators needed! The `pytest_collection_modifyitems` hook in `conftest.py` handles this automatically.
+
+## Lint, Format and Type Checks
+
+CI (`.github/workflows/ci.yml`) runs these on every push to `main` and every pull request, followed by the test suite with coverage:
+
+```bash
+uv run ruff check src tests          # lint (rules in [tool.ruff.lint])
+uv run ruff format --check src tests # formatting
+uv run pyright                       # types, standard mode, src only
+```
+
+To run the same checks before each commit, install the hooks once per clone:
+
+```bash
+uvx pre-commit install
+```
+
+The tests need no OpenAI key and no Playwright browsers: every model call is mocked, and the one live web-search test is skipped.

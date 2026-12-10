@@ -116,6 +116,16 @@ def test_save_content_to_file_returns_error_for_unknown_id(tmp_path) -> None:
     assert "nonexistent" in result["error"]
 
 
+def test_save_content_to_file_rejects_content_id_without_markdown(tmp_path) -> None:
+    toolbox = DocumentFetchToolbox(output_directory=tmp_path)
+    content_id = toolbox.cache.add({"format": "html", "html": "<p>x</p>"})
+
+    result = toolbox.save_content_to_file(content_id, "file.md", str(tmp_path))
+
+    assert result == {"error": f"'{content_id}' is not a markdown_id"}
+    assert not list(tmp_path.iterdir())
+
+
 def test_convert_to_markdown_converts_cached_html() -> None:
     html = "<html><body><p>Hello world.</p></body></html>"
     toolbox = DocumentFetchToolbox()

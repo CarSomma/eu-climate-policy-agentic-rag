@@ -57,8 +57,10 @@ class AbstractAgent(ABC):
 
         # Log available tools for visibility
         schemas = self.tool_adapter.tools
-        function_tools = [s["name"] for s in schemas if s.get("type") == "function"]
-        builtin_tools = [s["type"] for s in schemas if s.get("type") != "function"]
+        function_tools = [
+            str(s["name"]) for s in schemas if s.get("type") == "function"
+        ]
+        builtin_tools = [str(s["type"]) for s in schemas if s.get("type") != "function"]
 
         if function_tools:
             LOGGER.info("Custom function tools: %s", ", ".join(function_tools))

@@ -136,7 +136,7 @@ def chunk_records(
         start = int(chunk["start"])
         chunk_index = chunk_indices.get(content_hash, 0)
         chunk_indices[content_hash] = chunk_index + 1
-        record = {
+        record: dict[str, object] = {
             key: value
             for key, value in chunk.items()
             if key not in {"content", "filename", "start"}

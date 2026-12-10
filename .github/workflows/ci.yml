@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv and Python 3.13
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check src tests
+
+      - name: Check formatting
+        run: uv run ruff format --check src tests
+
+      - name: Type-check
+        run: uv run pyright
+
+      # ChromaDB downloads its ONNX embedding model on first use.
+      - name: Cache embedding model
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/chroma
+          key: chroma-onnx-${{ runner.os }}
+
+      - name: Test
+        run: uv run pytest --cov --cov-report=term

@@ -142,11 +142,11 @@ def search_collection(
         n_results=min(num_results, count),
         include=["documents", "metadatas"],
     )
+    documents = result["documents"] or [[]]
+    metadatas = result["metadatas"] or [[]]
     return [
         {**(metadata or {}), "text": text}
-        for text, metadata in zip(
-            result["documents"][0], result["metadatas"][0], strict=True
-        )
+        for text, metadata in zip(documents[0], metadatas[0], strict=True)
     ]
 
 
