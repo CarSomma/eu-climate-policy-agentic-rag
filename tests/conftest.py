@@ -16,6 +16,17 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(pytest.mark.integration)
 
 
+@pytest.fixture(autouse=True)
+def fake_openai_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give every test a fake OpenAI key.
+
+    Agents built without a client create a default ``OpenAI()``, which needs a
+    key even though tests never call the API. A fake key keeps the suite
+    runnable in CI and stops any test from spending a real key by mistake.
+    """
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-a-real-key")
+
+
 @pytest.fixture
 def sample_document() -> dict[str, str]:
     return {
