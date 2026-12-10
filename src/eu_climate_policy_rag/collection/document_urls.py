@@ -30,7 +30,6 @@ class UrlNormalizer:
 
     def normalize(self, url: str) -> str:
         """Return a normalized URL while preserving already-valid links."""
-
         if "eur-lex" in url and "/TXT/" in url and "/TXT/HTML/" not in url:
             return url.replace("/TXT/", "/TXT/HTML/")
         return url
@@ -38,7 +37,6 @@ class UrlNormalizer:
 
 def canonical_document_key(url: str) -> str:
     """Return a stable identity key for URLs that may have multiple public forms."""
-
     parsed_url = urlparse(url)
     if "eur-lex.europa.eu" not in parsed_url.netloc.lower():
         return url
@@ -82,17 +80,17 @@ def _celex_from_eli_path(path: str) -> str | None:
 
 def is_pdf_url(url: str) -> bool:
     """Return True when a URL likely points to a PDF."""
-
     lower_url = url.lower()
     path = lower_url.split("?")[0]
-    return path.endswith(".pdf") or "/pdf" in path or (
-        "download" in lower_url and ".pdf" in lower_url
+    return (
+        path.endswith(".pdf")
+        or "/pdf" in path
+        or ("download" in lower_url and ".pdf" in lower_url)
     )
 
 
 def is_document_url(href: str) -> bool:
     """Return True when a URL appears to be a downloadable document."""
-
     lower_href = href.lower()
     path = lower_href.split("?")[0]
     return (
@@ -106,14 +104,12 @@ def is_document_url(href: str) -> bool:
 
 def is_download_button(text: str) -> bool:
     """Return True when visible button text suggests a file download."""
-
     normalized = text.lower()
     return any(keyword in normalized for keyword in DOWNLOAD_BUTTON_KEYWORDS)
 
 
 def detect_format_from_url(url: str) -> str:
     """Return a coarse content format for fetched document URLs."""
-
     path = url.lower().split("?")[0]
     if path.endswith(".pdf") or "pdf" in path:
         return "pdf"
@@ -122,7 +118,6 @@ def detect_format_from_url(url: str) -> str:
 
 def filename_from_url(url: str, fallback: str = "document") -> str:
     """Extract a readable filename from a URL or its ``filename`` query parameter."""
-
     parsed_url = urlparse(url)
     query_filename = parse_qs(parsed_url.query).get("filename", [None])[0]
     if query_filename:

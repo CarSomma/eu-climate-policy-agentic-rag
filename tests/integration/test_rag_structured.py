@@ -40,7 +40,9 @@ def test_answer_structured_sends_strict_json_schema_and_parses_it(
     assert agent.text_format is None
 
 
-def test_plain_answer_sends_no_text_format(sample_document, make_message_response) -> None:
+def test_plain_answer_sends_no_text_format(
+    sample_document, make_message_response
+) -> None:
     client = MagicMock()
     client.responses.create.return_value = make_message_response("Plain text.")
     agent = ClimatePolicyAgent([sample_document], openai_client=client)
@@ -54,7 +56,9 @@ def test_answer_structured_falls_back_to_text_when_json_is_invalid(
     sample_document, make_message_response
 ) -> None:
     client = MagicMock()
-    client.responses.create.return_value = make_message_response("Agent stopped: max turns reached.")
+    client.responses.create.return_value = make_message_response(
+        "Agent stopped: max turns reached."
+    )
     agent = ClimatePolicyAgent([sample_document], openai_client=client)
 
     result = agent.answer_structured("What is the 2030 target?")
@@ -65,7 +69,6 @@ def test_answer_structured_falls_back_to_text_when_json_is_invalid(
 
 def test_structured_schema_meets_openai_strict_rules() -> None:
     """Strict mode needs every property required and no extra properties, at every level."""
-
     schema = ClimateAnswerOutputModel.model_json_schema()
     objects = [schema, *schema["$defs"].values()]
 
@@ -90,11 +93,17 @@ def test_answer_structured_reports_usage_summed_over_model_calls(
         )
         return response
 
-    tool_turn = SimpleNamespace(output=[make_tool_call("search_documents", {"query": "2030 target"})])
+    tool_turn = SimpleNamespace(
+        output=[make_tool_call("search_documents", {"query": "2030 target"})]
+    )
     client = MagicMock()
     client.responses.create.side_effect = [
-        with_usage(tool_turn, 1000, 20, extra_output=[SimpleNamespace(type="web_search_call")]),
-        with_usage(make_message_response(json.dumps(STRUCTURED)), 3000, 200, cached=1000),
+        with_usage(
+            tool_turn, 1000, 20, extra_output=[SimpleNamespace(type="web_search_call")]
+        ),
+        with_usage(
+            make_message_response(json.dumps(STRUCTURED)), 3000, 200, cached=1000
+        ),
     ]
     agent = ClimatePolicyAgent([sample_document], openai_client=client)
 
@@ -105,5 +114,7 @@ def test_answer_structured_reports_usage_summed_over_model_calls(
     assert usage.cached_input_tokens == 1000
     assert usage.output_tokens == 220
     assert usage.web_search_calls == 1
-    assert usage.estimated_cost_usd == round((3000 * 0.75 + 1000 * 0.075 + 220 * 4.50) / 1_000_000, 10)
+    assert usage.estimated_cost_usd == round(
+        (3000 * 0.75 + 1000 * 0.075 + 220 * 4.50) / 1_000_000, 10
+    )
     assert agent.usage_tracker is None

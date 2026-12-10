@@ -35,26 +35,22 @@ class AddResult(BaseModel):
 
 def add_handler(left: int, right: int) -> dict[str, int]:
     """Add two integers."""
-
     return {"sum": left + right}
 
 
 async def async_add_handler(left: int, right: int) -> dict[str, int]:
     """Async variant of the arithmetic tool."""
-
     return {"sum": left + right}
 
 
 async def slow_add_handler(left: int, right: int) -> dict[str, int]:
     """Async tool that exceeds a tiny timeout."""
-
     await asyncio.sleep(0.05)
     return {"sum": left + right}
 
 
 async def cancellable_add_handler(left: int, right: int) -> dict[str, int]:
     """Async tool that can be cancelled while sleeping."""
-
     await asyncio.sleep(1)
     return {"sum": left + right}
 
@@ -65,7 +61,6 @@ class TransientToolFailure(RuntimeError):
 
 def build_executor() -> ToolExecutor:
     """Build an executor with one test function tool."""
-
     tool = FunctionTool(
         name="add_numbers",
         description="Add two non-negative integers",
@@ -77,7 +72,6 @@ def build_executor() -> ToolExecutor:
 
 def test_tool_executor_run_sync_returns_structured_success_result() -> None:
     """Sync execution should validate, call the handler, and serialize output."""
-
     executor = build_executor()
 
     result = executor.run_sync("add_numbers", {"left": 2, "right": 3}, call_id="call_1")
@@ -96,7 +90,6 @@ def test_tool_executor_run_sync_returns_structured_success_result() -> None:
 
 def test_tool_executor_run_sync_returns_structured_unknown_tool_error() -> None:
     """Unknown tools should be model-visible in return-error mode."""
-
     executor = build_executor()
 
     result = executor.run_sync("missing_tool", {}, call_id="call_2")
@@ -110,7 +103,6 @@ def test_tool_executor_run_sync_returns_structured_unknown_tool_error() -> None:
 
 def test_tool_executor_can_raise_unknown_tool_errors() -> None:
     """Direct developer calls should be able to raise instead of serialize."""
-
     executor = build_executor()
 
     with pytest.raises(UnknownToolError):
@@ -119,7 +111,6 @@ def test_tool_executor_can_raise_unknown_tool_errors() -> None:
 
 def test_tool_executor_wraps_validation_errors() -> None:
     """Invalid arguments should become ToolValidationError payloads."""
-
     executor = build_executor()
 
     result = executor.run_sync("add_numbers", {"left": -1, "right": 3})
@@ -132,7 +123,6 @@ def test_tool_executor_wraps_validation_errors() -> None:
 
 def test_tool_executor_can_raise_validation_errors() -> None:
     """Validation errors should raise in raise-error mode."""
-
     executor = build_executor()
 
     with pytest.raises(ToolValidationError):
@@ -141,7 +131,6 @@ def test_tool_executor_can_raise_validation_errors() -> None:
 
 def test_tool_executor_run_sync_rejects_async_handlers() -> None:
     """Sync execution should not silently run async handlers."""
-
     tool = FunctionTool(
         name="async_add_numbers",
         description="Add two non-negative integers asynchronously",
@@ -160,7 +149,6 @@ def test_tool_executor_run_sync_rejects_async_handlers() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_retries_async_handler_failures() -> None:
     """Async execution should retry opt-in handler failures."""
-
     state = {"attempts": 0}
 
     async def flaky_add_handler(left: int, right: int) -> dict[str, int]:
@@ -187,7 +175,6 @@ async def test_tool_executor_run_retries_async_handler_failures() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_uses_per_tool_retry_configuration() -> None:
     """Per-tool retry configuration should override the executor default."""
-
     state = {"attempts": 0}
 
     async def flaky_add_handler(left: int, right: int) -> dict[str, int]:
@@ -215,7 +202,6 @@ async def test_tool_executor_run_uses_per_tool_retry_configuration() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_returns_error_after_retry_exhaustion() -> None:
     """Async execution should return a structured error after retries are exhausted."""
-
     state = {"attempts": 0}
 
     async def always_fails_handler(left: int, right: int) -> dict[str, int]:
@@ -241,7 +227,6 @@ async def test_tool_executor_run_returns_error_after_retry_exhaustion() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_does_not_retry_validation_errors() -> None:
     """Validation failures should not consume retry attempts."""
-
     state = {"attempts": 0}
 
     async def counted_add_handler(left: int, right: int) -> dict[str, int]:
@@ -266,7 +251,6 @@ async def test_tool_executor_run_does_not_retry_validation_errors() -> None:
 
 def test_tool_executor_serializes_pydantic_result_models() -> None:
     """ToolResult should serialize Pydantic handler results safely."""
-
     tool = FunctionTool(
         name="add_model",
         description="Add two non-negative integers",
@@ -285,7 +269,6 @@ def test_tool_executor_serializes_pydantic_result_models() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_awaits_async_handlers() -> None:
     """Async execution should await async tool handlers."""
-
     tool = FunctionTool(
         name="async_add_numbers",
         description="Add two non-negative integers asynchronously",
@@ -308,7 +291,6 @@ async def test_tool_executor_run_awaits_async_handlers() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_supports_sync_handlers() -> None:
     """Async execution should support existing synchronous handlers."""
-
     executor = build_executor()
 
     result = await executor.run("add_numbers", {"left": 4, "right": 5})
@@ -320,7 +302,6 @@ async def test_tool_executor_run_supports_sync_handlers() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_returns_validation_errors() -> None:
     """Async execution should preserve structured validation errors."""
-
     executor = build_executor()
 
     result = await executor.run("add_numbers", {"left": -1, "right": 5})
@@ -333,7 +314,6 @@ async def test_tool_executor_run_returns_validation_errors() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_can_raise_unknown_tool_errors() -> None:
     """Async execution should support raise-error mode."""
-
     executor = build_executor()
 
     with pytest.raises(UnknownToolError):
@@ -343,7 +323,6 @@ async def test_tool_executor_run_can_raise_unknown_tool_errors() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_returns_timeout_error() -> None:
     """Async execution should return structured timeout errors."""
-
     tool = FunctionTool(
         name="slow_add_numbers",
         description="Slowly add two non-negative integers",
@@ -363,7 +342,6 @@ async def test_tool_executor_run_returns_timeout_error() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_uses_per_tool_timeout_configuration() -> None:
     """Per-tool timeout configuration should override the executor default."""
-
     tool = FunctionTool(
         name="slow_add_numbers",
         description="Slowly add two non-negative integers",
@@ -384,7 +362,6 @@ async def test_tool_executor_run_uses_per_tool_timeout_configuration() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_can_raise_timeout_errors() -> None:
     """Async execution should raise timeout errors in raise-error mode."""
-
     tool = FunctionTool(
         name="slow_add_numbers",
         description="Slowly add two non-negative integers",
@@ -404,7 +381,6 @@ async def test_tool_executor_run_can_raise_timeout_errors() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_honors_async_concurrency_limit() -> None:
     """Async execution should limit concurrent handler calls."""
-
     state = {"active": 0, "max_active": 0}
 
     async def tracked_add_handler(left: int, right: int) -> dict[str, int]:
@@ -437,7 +413,6 @@ async def test_tool_executor_run_honors_async_concurrency_limit() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_honors_per_tool_concurrency_limit() -> None:
     """Per-tool concurrency configuration should serialize calls to that tool."""
-
     state = {"active": 0, "max_active": 0}
 
     async def tracked_add_handler(left: int, right: int) -> dict[str, int]:
@@ -468,7 +443,6 @@ async def test_tool_executor_run_honors_per_tool_concurrency_limit() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_run_propagates_cancellation() -> None:
     """Async cancellation should not be converted into a tool error result."""
-
     tool = FunctionTool(
         name="cancellable_add_numbers",
         description="Cancellable arithmetic call",
@@ -490,7 +464,6 @@ async def test_tool_executor_run_propagates_cancellation() -> None:
 @pytest.mark.asyncio
 async def test_tool_executor_releases_concurrency_limit_after_cancellation() -> None:
     """Cancelled calls should release executor concurrency slots."""
-
     tool = FunctionTool(
         name="cancellable_add_numbers",
         description="Cancellable arithmetic call",
@@ -511,7 +484,9 @@ async def test_tool_executor_releases_concurrency_limit_after_cancellation() -> 
     with pytest.raises(asyncio.CancelledError):
         await task
 
-    result = await executor.run("cancellable_add_numbers", {"left": 3, "right": 4}, timeout_seconds=0.001)
+    result = await executor.run(
+        "cancellable_add_numbers", {"left": 3, "right": 4}, timeout_seconds=0.001
+    )
 
     assert result.ok is False
     assert result.error is not None

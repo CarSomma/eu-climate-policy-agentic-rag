@@ -2,7 +2,11 @@
 
 from eu_climate_policy_rag.collection.content_hashing import (
     existing_markdown_hashes as existing_markdown_hashes,
+)
+from eu_climate_policy_rag.collection.content_hashing import (
     hash_markdown_content as hash_markdown_content,
+)
+from eu_climate_policy_rag.collection.content_hashing import (
     hash_normalized_markdown,
     normalize_markdown_for_hash,
 )
@@ -29,7 +33,6 @@ class DocumentQualityCheck:
         existing_hashes: set[str] | None = None,
     ) -> PreselectionResultModel:
         """Return whether converted Markdown is worth saving into fetched data."""
-
         normalized_text = normalize_markdown_for_hash(markdown)
         content_hash = hash_normalized_markdown(normalized_text)
         existing_hashes = existing_hashes or set()
@@ -77,7 +80,6 @@ class DocumentQualityCheck:
 
 def count_keyword_hits(text: str, keywords: tuple[str, ...]) -> int:
     """Count how many configured keywords appear in text."""
-
     return sum(1 for keyword in keywords if keyword in text)
 
 

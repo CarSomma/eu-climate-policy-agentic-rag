@@ -15,12 +15,10 @@ class ToolMiddleware:
         args: Mapping[str, object],
     ) -> Mapping[str, object]:
         """Run before argument validation."""
-
         return args
 
     def after_validate(self, context: ToolContext, validated: object) -> object:
         """Run after argument validation."""
-
         return validated
 
     def before_call(
@@ -29,12 +27,10 @@ class ToolMiddleware:
         call_args: Mapping[str, object],
     ) -> Mapping[str, object]:
         """Run before the handler call."""
-
         return call_args
 
     def after_call(self, context: ToolContext, result: object) -> object:
         """Run after the handler call."""
-
         return result
 
     def on_error(self, context: ToolContext, error: Exception) -> None:

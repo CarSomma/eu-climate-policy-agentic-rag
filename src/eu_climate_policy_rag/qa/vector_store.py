@@ -47,7 +47,6 @@ def _client(persist_directory: str | Path | None) -> Any:
 
 def embedding_input(record: dict[str, Any]) -> str:
     """Text the embedding model sees for one record: reference and title, then the chunk text."""
-
     title = record.get("title") or record.get("source", "")
     reference = record.get("reference")
     heading = f"{reference}: {title}" if reference else title
@@ -59,13 +58,14 @@ def apply_document_metadata(
     metadata: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Copy each document's metadata onto its records, matched by ``file_path``."""
-
-    return [{**record, **metadata.get(str(record.get("file_path")), {})} for record in records]
+    return [
+        {**record, **metadata.get(str(record.get("file_path")), {})}
+        for record in records
+    ]
 
 
 def record_metadata(record: dict[str, Any]) -> dict[str, Any]:
     """Every field except the text, dropping values Chroma cannot store (None, lists)."""
-
     return {
         key: value
         for key, value in record.items()
@@ -84,10 +84,11 @@ def write_records(
     Without ``persist_directory`` the collection lives in memory and gets a unique
     name, which keeps separate in-memory stores (for example in tests) apart.
     """
-
     client = _client(persist_directory)
     if collection_name is None:
-        collection_name = COLLECTION_NAME if persist_directory else f"memory-{uuid.uuid4().hex}"
+        collection_name = (
+            COLLECTION_NAME if persist_directory else f"memory-{uuid.uuid4().hex}"
+        )
     if collection_name in [collection.name for collection in client.list_collections()]:
         client.delete_collection(collection_name)
 
@@ -114,10 +115,11 @@ def open_collection(
     embedding_function: Any | None = None,
 ) -> Collection:
     """Open a stored collection, or explain how to build it if it is missing."""
-
     if Path(persist_directory).exists():
         client = _client(persist_directory)
-        if collection_name in [collection.name for collection in client.list_collections()]:
+        if collection_name in [
+            collection.name for collection in client.list_collections()
+        ]:
             return client.get_collection(
                 collection_name,
                 embedding_function=embedding_function or DefaultEmbeddingFunction(),
@@ -128,9 +130,10 @@ def open_collection(
     )
 
 
-def search_collection(collection: Collection, query: str, num_results: int) -> list[dict[str, Any]]:
+def search_collection(
+    collection: Collection, query: str, num_results: int
+) -> list[dict[str, Any]]:
     """Return the nearest records, rebuilt from the stored text and metadata."""
-
     count = collection.count()
     if count == 0:
         return []
@@ -141,7 +144,9 @@ def search_collection(collection: Collection, query: str, num_results: int) -> l
     )
     return [
         {**(metadata or {}), "text": text}
-        for text, metadata in zip(result["documents"][0], result["metadatas"][0], strict=True)
+        for text, metadata in zip(
+            result["documents"][0], result["metadatas"][0], strict=True
+        )
     ]
 
 
@@ -163,7 +168,6 @@ def run_index_cli(
     ] = DEFAULT_METADATA_PATH,
 ) -> None:
     """Embed a JSON dataset into the ChromaDB vector store used by eu-climate-ask."""
-
     records = [
         CleanedDocumentRecordModel.model_validate(record).model_dump()
         for record in json.loads(data.read_text(encoding="utf-8"))
@@ -175,7 +179,10 @@ def run_index_cli(
         if unmatched:
             LOGGER.warning("No document metadata for: %s", ", ".join(sorted(unmatched)))
     else:
-        LOGGER.warning("No document metadata file at %s; chunks keep only their own fields", metadata)
+        LOGGER.warning(
+            "No document metadata file at %s; chunks keep only their own fields",
+            metadata,
+        )
     started = time.perf_counter()
     collection = write_records(records, persist_directory=chroma_dir)
     LOGGER.info(
@@ -189,7 +196,6 @@ def run_index_cli(
 
 def main() -> None:
     """Run the eu-climate-index command."""
-
     typer.run(run_index_cli)
 
 

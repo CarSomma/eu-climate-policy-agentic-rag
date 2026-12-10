@@ -6,8 +6,8 @@ from typing import Any
 
 from eu_climate_policy_rag.collection.cleaning.markdown_cleaning import (
     clean_markdown,
-    hash_markdown,
     has_enough_climate_signal,
+    hash_markdown,
     metadata_from_path,
 )
 from eu_climate_policy_rag.core.logging_utils import get_logger
@@ -47,7 +47,6 @@ class CleaningToolbox:
         seen_hashes: set[str] | None = None,
     ) -> str | None:
         """Return the reason a cleaned document should be skipped."""
-
         hashes = self.seen_hashes if seen_hashes is None else seen_hashes
         if content_hash in hashes:
             return "duplicate content hash"
@@ -59,7 +58,6 @@ class CleaningToolbox:
 
     def _prepare_document(self, path: str | Path) -> dict[str, Any]:
         """Read, clean, hash, and evaluate one Markdown document."""
-
         markdown_path = Path(path)
         raw_markdown = markdown_path.read_text(encoding="utf-8", errors="ignore")
         cleaned_text = clean_markdown(raw_markdown)
@@ -79,14 +77,12 @@ class CleaningToolbox:
 
     def list_documents(self) -> dict[str, Any]:
         """List fetched Markdown files available for curation."""
-
         paths = [str(path) for path in sorted(self.input_directory.glob("*.md"))]
         LOGGER.info("Cleaning agent listed %s documents", len(paths))
         return {"documents": paths, "count": len(paths)}
 
     def inspect_document(self, path: str) -> dict[str, Any]:
         """Return cleaning metadata, a preview, and any skip reason."""
-
         prepared = self._prepare_document(path)
         markdown_path = prepared["path"]
         raw_markdown = prepared["raw_markdown"]
@@ -110,7 +106,6 @@ class CleaningToolbox:
 
     def save_cleaned_document(self, path: str) -> dict[str, Any]:
         """Save one cleaned document record unless cleaning checks reject it."""
-
         prepared = self._prepare_document(path)
         markdown_path = prepared["path"]
         reason = prepared["skip_reason"]
@@ -121,7 +116,6 @@ class CleaningToolbox:
 
     def skip_document(self, path: str, reason: str) -> dict[str, Any]:
         """Record that a document was skipped with a reason."""
-
         markdown_path = Path(path)
         if markdown_path.exists():
             prepared = self._prepare_document(markdown_path)
@@ -141,7 +135,6 @@ class CleaningToolbox:
 
     def _save_prepared_document(self, prepared: dict[str, Any]) -> dict[str, Any]:
         """Save one already prepared document record."""
-
         markdown_path = prepared["path"]
         self.seen_hashes.add(prepared["content_hash"])
         self.records.append(
@@ -158,9 +151,10 @@ class CleaningToolbox:
 
     def finalize(self) -> dict[str, Any]:
         """Write curated records to the configured JSON output path."""
-
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
-        self.output_path.write_text(json.dumps(self.records, indent=2), encoding="utf-8")
+        self.output_path.write_text(
+            json.dumps(self.records, indent=2), encoding="utf-8"
+        )
         LOGGER.info(
             "Agent finalized %s records to %s",
             len(self.records),

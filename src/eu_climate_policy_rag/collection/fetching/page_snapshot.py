@@ -3,11 +3,13 @@
 from collections.abc import Callable
 from typing import Any
 
-from eu_climate_policy_rag.collection.fetching.playwright_navigator import PlaywrightNavigator
 from eu_climate_policy_rag.collection.document_urls import (
     filename_from_url,
     is_document_url,
     is_download_button,
+)
+from eu_climate_policy_rag.collection.fetching.playwright_navigator import (
+    PlaywrightNavigator,
 )
 from eu_climate_policy_rag.core.logging_utils import get_logger
 from eu_climate_policy_rag.core.models import PageSnapshotModel
@@ -29,7 +31,6 @@ class PageSnapshotInspector:
 
     async def get_page_snapshot(self, url: str) -> PageSnapshot:
         """Open a page and return visible links, buttons, and document candidates."""
-
         LOGGER.info("Inspecting page: %s", url)
         if is_document_url(url):
             filename = filename_from_url(url)
@@ -86,7 +87,6 @@ def collect_document_links(
     anchor_button_links: list[Link],
 ) -> list[Link]:
     """Return document links deduplicated by href."""
-
     document_links = [link for link in links if is_document_url(link["href"])]
     seen_hrefs = {link["href"] for link in document_links}
     for link in anchor_button_links:

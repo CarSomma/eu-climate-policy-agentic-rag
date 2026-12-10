@@ -16,7 +16,6 @@ class MarkdownConverter:
 
     def convert_cached(self, cached: CachedContent) -> str:
         """Convert one cached HTML or file payload to Markdown."""
-
         if cached["format"] == "html":
             converted = self.converter.convert_stream(
                 io.BytesIO(cached["html"].encode("utf-8")),

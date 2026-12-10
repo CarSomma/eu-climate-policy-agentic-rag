@@ -40,7 +40,9 @@ def test_run_cli_signature_accepts_output_directory() -> None:
     signature = inspect.signature(run_cli)
 
     assert "output_directory" in signature.parameters
-    assert signature.parameters["output_directory"].default == Path("climate_policy_docs")
+    assert signature.parameters["output_directory"].default == Path(
+        "climate_policy_docs"
+    )
 
 
 def test_run_cli_signature_accepts_model() -> None:
@@ -53,7 +55,9 @@ def test_run_cli_signature_accepts_model() -> None:
 async def test_fetch_document_candidate_returns_fetched_status() -> None:
     fetch_agent = SimpleNamespace(fetch_document=AsyncMock(return_value="Saved law.md"))
 
-    result = await fetch_document_candidate(document_candidate(), fetch_agent, max_turns=3)
+    result = await fetch_document_candidate(
+        document_candidate(), fetch_agent, max_turns=3
+    )
 
     fetch_agent.fetch_document.assert_called_once_with(
         "https://example.test/law",
@@ -73,7 +77,9 @@ async def test_fetch_document_candidate_verifies_markdown_was_written(tmp_path) 
         fetch_document=AsyncMock(side_effect=write_markdown),
     )
 
-    result = await fetch_document_candidate(document_candidate(), fetch_agent, max_turns=3)
+    result = await fetch_document_candidate(
+        document_candidate(), fetch_agent, max_turns=3
+    )
 
     assert result["status"] == "fetched"
     assert result["message"] == "Saved law.md"
@@ -87,7 +93,9 @@ async def test_fetch_document_candidate_fails_when_no_markdown_was_written(
         fetch_document=AsyncMock(return_value="I could not save this document."),
     )
 
-    result = await fetch_document_candidate(document_candidate(), fetch_agent, max_turns=3)
+    result = await fetch_document_candidate(
+        document_candidate(), fetch_agent, max_turns=3
+    )
 
     assert result["status"] == "failed"
     assert "No Markdown file was written" in result["message"]
@@ -98,20 +106,25 @@ async def test_fetch_document_candidate_returns_failed_status() -> None:
         fetch_document=AsyncMock(side_effect=RuntimeError("network error"))
     )
 
-    result = await fetch_document_candidate(document_candidate(), fetch_agent, max_turns=3)
+    result = await fetch_document_candidate(
+        document_candidate(), fetch_agent, max_turns=3
+    )
 
     assert result["status"] == "failed"
     assert "network error" in result["message"]
 
 
 def test_count_fetched_counts_successful_records() -> None:
-    assert count_fetched(
-        [
-            {"status": "fetched"},
-            {"status": "failed"},
-            {"status": "fetched"},
-        ]
-    ) == 2
+    assert (
+        count_fetched(
+            [
+                {"status": "fetched"},
+                {"status": "failed"},
+                {"status": "fetched"},
+            ]
+        )
+        == 2
+    )
 
 
 async def test_run_fetch_pipeline_no_documents_selected() -> None:
@@ -202,7 +215,9 @@ async def test_run_fetch_pipeline_applies_limit_to_first_selected_candidates() -
     )
 
 
-async def test_run_fetch_pipeline_passes_model_to_default_fetch_agent(monkeypatch) -> None:
+async def test_run_fetch_pipeline_passes_model_to_default_fetch_agent(
+    monkeypatch,
+) -> None:
     scraper = scraper_with_links("https://example.test/law")
     fetch_agent = SimpleNamespace(fetch_document=AsyncMock(return_value="ok"))
     fetch_agent_class = MagicMock(return_value=fetch_agent)

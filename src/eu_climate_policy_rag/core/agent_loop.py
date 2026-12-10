@@ -38,7 +38,6 @@ class OpenAIResponsesToolLoop:
 
     def run(self, *, query: str, instructions: str) -> tuple[str, list[Any]]:
         """Run sync Responses tool-call turns until a final message or turn limit."""
-
         message_history = self._initial_history(query, instructions)
         final_answer = ""
 
@@ -65,9 +64,10 @@ class OpenAIResponsesToolLoop:
 
         return final_answer, message_history
 
-    async def run_async(self, *, query: str, instructions: str) -> tuple[str, list[Any]]:
+    async def run_async(
+        self, *, query: str, instructions: str
+    ) -> tuple[str, list[Any]]:
         """Run async Responses tool-call turns until a final message or turn limit."""
-
         message_history = self._initial_history(query, instructions)
         final_answer = ""
 
@@ -94,7 +94,6 @@ class OpenAIResponsesToolLoop:
         message_history: list[Any],
     ) -> tuple[bool, str, bool]:
         """Append one Responses output batch and execute requested function calls."""
-
         message_history.extend(response.output)
         has_tool_call = False
         final_answer = ""
@@ -113,7 +112,8 @@ class OpenAIResponsesToolLoop:
                 self.on_message(message)
                 final_answer = message.content[0].text
                 has_builtin_tool_result = (
-                    has_builtin_tool_result or self._looks_like_builtin_tool_result(message)
+                    has_builtin_tool_result
+                    or self._looks_like_builtin_tool_result(message)
                 )
 
         return has_tool_call, final_answer, has_builtin_tool_result
@@ -124,7 +124,6 @@ class OpenAIResponsesToolLoop:
         message_history: list[Any],
     ) -> tuple[bool, str]:
         """Async variant of ``_append_response_output``."""
-
         message_history.extend(response.output)
         final_answer = ""
         tool_calls = []
@@ -146,7 +145,6 @@ class OpenAIResponsesToolLoop:
 
     async def _execute_tool_call_async(self, message: Any) -> dict[str, Any]:
         """Execute one function call through a sync or async callback."""
-
         LOGGER.info("Executing tool: %s", message.name)
         tool_output = self.execute_tool_call(message)
         if isawaitable(tool_output):

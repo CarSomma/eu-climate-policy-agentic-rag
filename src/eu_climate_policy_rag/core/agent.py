@@ -11,6 +11,8 @@ from eu_climate_policy_rag.core.logging_utils import get_logger
 from eu_climate_policy_rag.core.metrics import ResponseUsageTracker
 from eu_climate_policy_rag.core.tools import (
     ToolExecutor,
+)
+from eu_climate_policy_rag.core.tools import (
     ToolRegistry as BaseToolRegistry,
 )
 from eu_climate_policy_rag.core.tools.adapters import OpenAIResponsesToolAdapter
@@ -21,12 +23,12 @@ LOGGER = get_logger(__name__)
 class AbstractAgent(ABC):
     """Base class implementing the OpenAI agentic tool-call loop.
 
-    Follows the pattern: 
-    + iteratively call the model, 
-    + dispatch tool calls, 
+    Follows the pattern:
+    + iteratively call the model,
+    + dispatch tool calls,
     + loop until the model stops requesting tools or ``max_turns`` is exceeded.
 
-    
+
     """
 
     def __init__(
@@ -66,7 +68,6 @@ class AbstractAgent(ABC):
         tools: Any,
     ) -> BaseToolRegistry:
         """Return the provider-neutral registry behind the agent boundary."""
-
         if isinstance(tools, BaseToolRegistry):
             return tools
         base_registry = getattr(tools, "base_registry", None)
@@ -94,7 +95,6 @@ class AbstractAgent(ABC):
 
     def _create_response(self, message_history: list[Any]) -> Any:
         """Call the OpenAI Responses API with current tool schemas."""
-
         options: dict[str, Any] = {}
         if self.text_format is not None:
             options["text"] = {"format": self.text_format}
@@ -115,7 +115,6 @@ class AbstractAgent(ABC):
 
     def _build_loop(self, *, async_tools: bool = False) -> OpenAIResponsesToolLoop:
         """Build the reusable Responses tool-call loop for this agent."""
-
         execute_tool_call = (
             self._execute_tool_call_async if async_tools else self._execute_tool_call
         )
@@ -129,7 +128,9 @@ class AbstractAgent(ABC):
 
     @staticmethod
     def _log_builtin_tool_result() -> None:
-        LOGGER.info("Built-in tool(s) appear to have been used (detected web search citations)")
+        LOGGER.info(
+            "Built-in tool(s) appear to have been used (detected web search citations)"
+        )
 
     def _run_loop(self, query: str) -> tuple[str, list[Any]]:
         """Run the agentic tool-call loop and return ``(final_answer, message_history)``.
@@ -167,10 +168,11 @@ class AbstractAgent(ABC):
             instructions=self.instructions,
         )
 
-    def _on_message(self, message: Any) -> None:
-        """Hook called when the model returns a plain message during the loop.
+    def _on_message(self, message: Any) -> None:  # noqa: B027 (optional no-op hook)
+        """Handle a plain model message returned during the loop.
 
-        Override in subclasses to add logging or other side-effects.
+        Does nothing by default. Override in subclasses to add logging or other
+        side effects.
         """
 
     @abstractmethod

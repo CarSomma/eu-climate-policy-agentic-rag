@@ -13,8 +13,14 @@ def test_format_context_item(sample_document: dict[str, str]) -> None:
     )
 
 
-def test_format_context_item_prefers_title_over_source(sample_document: dict[str, str]) -> None:
-    document = {**sample_document, "source": "climate_policy_docs", "title": "Regulation 2026/667"}
+def test_format_context_item_prefers_title_over_source(
+    sample_document: dict[str, str],
+) -> None:
+    document = {
+        **sample_document,
+        "source": "climate_policy_docs",
+        "title": "Regulation 2026/667",
+    }
 
     assert format_context_item(document).startswith("[Regulation 2026/667 | Article 4")
 
@@ -202,7 +208,6 @@ def test_format_context_item_handles_missing_article() -> None:
 
 def test_search_documents_tool_returns_nearest_neighbours_for_unrelated_query() -> None:
     """Vector search has no "no match": an unrelated query still gets the nearest records."""
-
     documents = [
         {
             "source": "European Climate Law",
@@ -223,7 +228,6 @@ def test_search_documents_tool_returns_nearest_neighbours_for_unrelated_query() 
 
 def test_search_documents_tool_ranks_by_meaning() -> None:
     """Embeddings match a paraphrase that shares no keywords with the right record."""
-
     documents = [
         {
             "source": "European Climate Law",

@@ -22,13 +22,11 @@ class SearchInput(BaseModel):
 
 def search_handler(query: str, limit: int | None = None) -> dict[str, object]:
     """Return a small structured search result."""
-
     return {"query": query, "limit": limit}
 
 
 def test_function_tool_exports_openai_responses_schema_from_pydantic_provider() -> None:
     """Function tools should export strict OpenAI Responses-compatible schemas."""
-
     tool = FunctionTool(
         name="search_documents",
         description="Search local documents",
@@ -54,7 +52,6 @@ def test_function_tool_exports_openai_responses_schema_from_pydantic_provider() 
 
 def test_function_tool_can_use_non_pydantic_schema_provider() -> None:
     """The core FunctionTool should not require Pydantic as the schema source."""
-
     raw_schema = {
         "type": "object",
         "properties": {
@@ -82,14 +79,15 @@ def test_function_tool_can_use_non_pydantic_schema_provider() -> None:
 
 def test_tool_registry_exposes_openai_tools_and_legacy_schemas_alias() -> None:
     """Registry should expose provider-neutral tools through OpenAI export."""
-
     function_tool = FunctionTool(
         name="search_documents",
         description="Search local documents",
         schema_provider=PydanticSchemaProvider(SearchInput),
         handler=search_handler,
     )
-    web_search = BuiltinTool.web_search(user_location={"country": "IT", "city": "Turin"})
+    web_search = BuiltinTool.web_search(
+        user_location={"country": "IT", "city": "Turin"}
+    )
 
     registry = ToolRegistry(function_tools=[function_tool], builtin_tools=[web_search])
 
@@ -112,7 +110,6 @@ def test_tool_registry_exposes_openai_tools_and_legacy_schemas_alias() -> None:
 
 def test_tool_registry_describes_tools_without_exposing_handlers() -> None:
     """Registry descriptions should be serializable and provider-neutral."""
-
     function_tool = FunctionTool(
         name="search_documents",
         description="Search local documents",
@@ -151,7 +148,6 @@ def test_tool_registry_describes_tools_without_exposing_handlers() -> None:
 
 def test_tool_registry_rejects_duplicate_function_names() -> None:
     """Registry description work should not weaken unique-name validation."""
-
     first_tool = FunctionTool(
         name="search_documents",
         description="Search local documents",

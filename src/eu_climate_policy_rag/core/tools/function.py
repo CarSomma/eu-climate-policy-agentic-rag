@@ -2,12 +2,8 @@
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Generic, TypeVar
 
 from eu_climate_policy_rag.core.tools.providers import SchemaProvider
-
-InputT = TypeVar("InputT")
-ResultT = TypeVar("ResultT")
 
 
 @dataclass(frozen=True)
@@ -31,7 +27,7 @@ class ToolExecutionConfig:
 
 
 @dataclass(frozen=True)
-class FunctionTool(Generic[InputT, ResultT]):
+class FunctionTool[InputT, ResultT]:
     """A locally executable function exposed to a model as a tool."""
 
     name: str
@@ -43,7 +39,6 @@ class FunctionTool(Generic[InputT, ResultT]):
 
     def to_openai_tool(self) -> dict[str, object]:
         """Return this function tool in OpenAI Responses API format."""
-
         from eu_climate_policy_rag.core.tools.adapters import (  # noqa: PLC0415
             OpenAIResponsesSchemaCompiler,
         )
@@ -53,10 +48,8 @@ class FunctionTool(Generic[InputT, ResultT]):
     @property
     def schema(self) -> dict[str, object]:
         """Compatibility alias for OpenAI Responses API schema export."""
-
         return self.to_openai_tool()
 
     def validate_arguments(self, args: Mapping[str, object]) -> InputT:
         """Validate raw tool arguments through the configured schema provider."""
-
         return self.schema_provider.validate(args)

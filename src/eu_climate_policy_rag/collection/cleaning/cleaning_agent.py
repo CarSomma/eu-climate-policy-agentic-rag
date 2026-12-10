@@ -5,7 +5,9 @@ from typing import Any
 from openai import OpenAI
 
 from eu_climate_policy_rag.collection.cleaning.cleaning_toolbox import CleaningToolbox
-from eu_climate_policy_rag.collection.cleaning.cleaning_tools import build_cleaning_tools
+from eu_climate_policy_rag.collection.cleaning.cleaning_tools import (
+    build_cleaning_tools,
+)
 from eu_climate_policy_rag.core.agent import AbstractAgent
 from eu_climate_policy_rag.core.logging_utils import get_logger
 
@@ -50,7 +52,6 @@ class CleaningCurationAgent(AbstractAgent):
 
     def run_tool(self, name: str, args: dict[str, Any]) -> Any:
         """Dispatch one cleaning tool call by name."""
-
         result = self._tool_executor.run_sync(name, args)
         if result.ok:
             return result.value
@@ -58,9 +59,12 @@ class CleaningCurationAgent(AbstractAgent):
             return {"error": result.error.message}
         return {"error": result.output}
 
-    def run(self, query: str = "Clean and curate the fetched Markdown documents.", max_turns: int | None = None) -> str:
+    def run(
+        self,
+        query: str = "Clean and curate the fetched Markdown documents.",
+        max_turns: int | None = None,
+    ) -> str:
         """Run the cleaning tool loop until the model finalizes or stops."""
-
         if max_turns is not None:
             self.max_turns = max_turns
         LOGGER.info("Starting cleaning curation agent")

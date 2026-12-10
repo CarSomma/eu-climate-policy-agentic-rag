@@ -40,7 +40,9 @@ class ToolExecutor:
             raise ValueError(msg)
         self.registry = registry
         registry_middleware = registry.middleware or ()
-        self.middleware = list(registry_middleware if middleware is None else middleware)
+        self.middleware = list(
+            registry_middleware if middleware is None else middleware
+        )
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
         self._semaphore = (
@@ -62,7 +64,6 @@ class ToolExecutor:
         timeout_seconds: float | None = None,
     ) -> ToolResult[object]:
         """Validate and execute a registered function tool asynchronously."""
-
         context = ToolContext(tool_name=name, raw_arguments=args, call_id=call_id)
         context.attempt = 1
         tool = self.registry.get_function(name)
@@ -128,7 +129,6 @@ class ToolExecutor:
         error_mode: ErrorMode = "return",
     ) -> ToolResult[object]:
         """Validate and execute a registered function tool synchronously."""
-
         context = ToolContext(tool_name=name, raw_arguments=args, call_id=call_id)
         context.attempt = 1
         tool = self.registry.get_function(name)

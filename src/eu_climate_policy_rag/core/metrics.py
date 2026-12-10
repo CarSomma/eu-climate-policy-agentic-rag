@@ -18,9 +18,15 @@ class ModelPricing:
 # OpenAI changes prices. Web search calls are billed per call, not per token,
 # and are not included in token cost estimates.
 DEFAULT_PRICING: dict[str, ModelPricing] = {
-    "gpt-5.4-mini": ModelPricing(input_per_1m=0.75, output_per_1m=4.50, cached_input_per_1m=0.075),
-    "gpt-5-mini": ModelPricing(input_per_1m=0.25, output_per_1m=2.00, cached_input_per_1m=0.025),
-    "gpt-4o-mini": ModelPricing(input_per_1m=0.15, output_per_1m=0.60, cached_input_per_1m=0.075),
+    "gpt-5.4-mini": ModelPricing(
+        input_per_1m=0.75, output_per_1m=4.50, cached_input_per_1m=0.075
+    ),
+    "gpt-5-mini": ModelPricing(
+        input_per_1m=0.25, output_per_1m=2.00, cached_input_per_1m=0.025
+    ),
+    "gpt-4o-mini": ModelPricing(
+        input_per_1m=0.15, output_per_1m=0.60, cached_input_per_1m=0.075
+    ),
 }
 
 
@@ -49,25 +55,21 @@ class ResponseUsageTracker:
     @property
     def total_input_tokens(self) -> int:
         """Return accumulated input tokens."""
-
         return sum(record.input_tokens for record in self.records)
 
     @property
     def total_output_tokens(self) -> int:
         """Return accumulated output tokens."""
-
         return sum(record.output_tokens for record in self.records)
 
     @property
     def total_tokens(self) -> int:
         """Return accumulated total tokens."""
-
         return sum(record.total_tokens for record in self.records)
 
     @property
     def total_estimated_cost_usd(self) -> float | None:
         """Return accumulated estimated cost when all records are priced."""
-
         costs = [record.estimated_cost_usd for record in self.records]
         if not costs:
             return 0.0
@@ -77,7 +79,6 @@ class ResponseUsageTracker:
 
     def record_response(self, response: object) -> ResponseUsageRecord:
         """Extract usage from a model response and append one usage record."""
-
         model = _get_value(response, "model")
         usage = _get_value(response, "usage")
         input_tokens = _get_int(usage, "input_tokens")
@@ -106,10 +107,11 @@ class ResponseUsageTracker:
 
         The API reports dated snapshots such as "gpt-5.4-mini-2026-03-17".
         """
-
         if model in self.pricing_by_model:
             return self.pricing_by_model[model]
-        prefixes = [name for name in self.pricing_by_model if model.startswith(f"{name}-")]
+        prefixes = [
+            name for name in self.pricing_by_model if model.startswith(f"{name}-")
+        ]
         return self.pricing_by_model[max(prefixes, key=len)] if prefixes else None
 
     def _estimate_cost(

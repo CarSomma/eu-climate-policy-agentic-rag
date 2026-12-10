@@ -31,7 +31,6 @@ class SaveContentDirectoryMiddleware(ToolMiddleware):
         args: Mapping[str, object],
     ) -> Mapping[str, object]:
         """Override model-provided save directories before validation."""
-
         if context.tool_name != "save_content_to_file":
             return args
         updated = dict(args)
@@ -41,7 +40,6 @@ class SaveContentDirectoryMiddleware(ToolMiddleware):
 
 def build_fetch_tools(toolbox: Any) -> ToolRegistry:
     """Build OpenAI tools for a document fetch agent."""
-
     return ToolRegistry(
         [
             FunctionTool(

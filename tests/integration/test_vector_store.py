@@ -90,12 +90,16 @@ LAW_METADATA = {
 
 def test_index_cli_attaches_document_metadata_to_every_chunk(tmp_path) -> None:
     data = tmp_path / "records.json"
-    data.write_text(json.dumps([CHUNK, {**CHUNK, "chunk_id": "law1:1"}]), encoding="utf-8")
+    data.write_text(
+        json.dumps([CHUNK, {**CHUNK, "chunk_id": "law1:1"}]), encoding="utf-8"
+    )
     metadata = tmp_path / "metadata.json"
     metadata.write_text(json.dumps(LAW_METADATA), encoding="utf-8")
 
     run_index_cli(data=data, chroma_dir=tmp_path / "chroma", metadata=metadata)
-    results = search_collection(open_collection(tmp_path / "chroma"), "2030 target", num_results=5)
+    results = search_collection(
+        open_collection(tmp_path / "chroma"), "2030 target", num_results=5
+    )
 
     assert len(results) == 2
     assert all(result["reference"] == "Regulation (EU) 2021/1119" for result in results)
@@ -103,7 +107,10 @@ def test_index_cli_attaches_document_metadata_to_every_chunk(tmp_path) -> None:
 
 
 def test_agent_context_header_shows_reference_type_and_status(tmp_path) -> None:
-    write_records([{**CHUNK, **LAW_METADATA["climate_policy_docs/law.md"]}], persist_directory=tmp_path)
+    write_records(
+        [{**CHUNK, **LAW_METADATA["climate_policy_docs/law.md"]}],
+        persist_directory=tmp_path,
+    )
 
     agent = ClimatePolicyAgent.from_chroma(tmp_path, openai_client=MagicMock())
     result = agent.search_tool.run("What is the 2030 target?")

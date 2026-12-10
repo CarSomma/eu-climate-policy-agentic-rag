@@ -70,6 +70,7 @@ def test_agent_accepts_valid_models() -> None:
 def test_cli_validates_model_before_execution(tmp_path) -> None:
     """CLI should validate model parameter before starting agent."""
     from typer.testing import CliRunner
+
     from eu_climate_policy_rag.qa.rag import app
 
     runner = CliRunner()
@@ -83,11 +84,20 @@ def test_cli_validates_model_before_execution(tmp_path) -> None:
 
     result = runner.invoke(
         app,
-        ["What is the target?", "--data", str(test_data), "--model", "invalid-model-xyz"],
+        [
+            "What is the target?",
+            "--data",
+            str(test_data),
+            "--model",
+            "invalid-model-xyz",
+        ],
     )
 
     # Should fail with clear error
     assert result.exit_code != 0
     # Check exception message (Pydantic ValidationError)
     assert result.exception is not None
-    assert "validation error" in str(result.exception).lower() or "input should be" in str(result.exception).lower()
+    assert (
+        "validation error" in str(result.exception).lower()
+        or "input should be" in str(result.exception).lower()
+    )

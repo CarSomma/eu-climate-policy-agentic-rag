@@ -70,7 +70,9 @@ def test_skip_document_saves_deterministically_accepted_file(
     assert toolbox.skipped == []
 
 
-def test_skip_document_allows_deterministic_reject(input_directory, output_path) -> None:
+def test_skip_document_allows_deterministic_reject(
+    input_directory, output_path
+) -> None:
     off_topic_path = input_directory / "single-market.md"
     off_topic_path.write_text("single market rules", encoding="utf-8")
     toolbox = CleaningToolbox(input_directory, output_path)

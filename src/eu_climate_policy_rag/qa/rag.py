@@ -4,11 +4,12 @@ import json
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Annotated
+from typing import Annotated, Any
 
 import typer
 from chromadb.api.models.Collection import Collection
 from openai import OpenAI
+from pydantic import ValidationError
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.markup import escape
@@ -17,24 +18,24 @@ from rich.theme import Theme
 
 from eu_climate_policy_rag.core.agent import AbstractAgent
 from eu_climate_policy_rag.core.logging_utils import get_logger
-from pydantic import ValidationError
-
+from eu_climate_policy_rag.core.metrics import DEFAULT_PRICING, ResponseUsageTracker
 from eu_climate_policy_rag.core.models import (
-    ClimateAnswerOutputModel,
     CleanedDocumentRecordModel,
+    ClimateAnswerOutputModel,
     RagAnswerModel,
     RagConfigModel,
     StructuredRagAnswerModel,
     UsageModel,
 )
-from eu_climate_policy_rag.core.metrics import DEFAULT_PRICING, ResponseUsageTracker
 from eu_climate_policy_rag.core.tools import ToolRegistry
-from eu_climate_policy_rag.qa.vector_store import DEFAULT_CHROMA_DIR, open_collection
 from eu_climate_policy_rag.qa.tools import (
     SearchDocumentsResultMiddleware,
     SearchDocumentsTool,
+)
+from eu_climate_policy_rag.qa.tools import (
     format_context_item as format_context_item,
 )
+from eu_climate_policy_rag.qa.vector_store import DEFAULT_CHROMA_DIR, open_collection
 
 LOGGER = get_logger(__name__)
 
@@ -126,7 +127,9 @@ class ClimatePolicyAgent(AbstractAgent):
 
         # Use web_search-aware instructions if web_search is enabled
         if instructions is None:
-            instructions = WEB_SEARCH_INSTRUCTIONS if enable_web_search else DEFAULT_INSTRUCTIONS
+            instructions = (
+                WEB_SEARCH_INSTRUCTIONS if enable_web_search else DEFAULT_INSTRUCTIONS
+            )
 
         self.config = RagConfigModel(
             model=model,
@@ -147,7 +150,9 @@ class ClimatePolicyAgent(AbstractAgent):
         if enable_web_search:
             web_search_tool: dict[str, Any] = {"type": "web_search"}
             if web_allowed_domains:
-                web_search_tool["filters"] = {"allowed_domains": list(web_allowed_domains)}
+                web_search_tool["filters"] = {
+                    "allowed_domains": list(web_allowed_domains)
+                }
             if web_search_location:
                 web_search_tool["user_location"] = {
                     "type": "approximate",
@@ -186,7 +191,6 @@ class ClimatePolicyAgent(AbstractAgent):
         web_allowed_domains: Sequence[str] | None = DEFAULT_WEB_ALLOWED_DOMAINS,
     ) -> "ClimatePolicyAgent":
         """Load cleaned JSON records and build a configured RAG agent."""
-
         with Path(path).open(encoding="utf-8") as file:
             documents = json.load(file)
         return cls(
@@ -217,7 +221,6 @@ class ClimatePolicyAgent(AbstractAgent):
         web_allowed_domains: Sequence[str] | None = DEFAULT_WEB_ALLOWED_DOMAINS,
     ) -> "ClimatePolicyAgent":
         """Open the stored ChromaDB vector store and build an agent that searches it."""
-
         return cls(
             documents=[],
             openai_client=openai_client,
@@ -234,12 +237,10 @@ class ClimatePolicyAgent(AbstractAgent):
 
     def search(self, query: str) -> list[dict[str, Any]]:
         """Search the local document index for relevant records."""
-
         return self.search_tool.search(query)
 
     def _execute_tool_call(self, tool_call: Any) -> dict[str, Any]:
         """Dispatch a function_call to the search tool and collect sources as a side-effect."""
-
         arguments = json.loads(tool_call.arguments)
         if self.tools.get(tool_call.name) is None:
             LOGGER.error("Unknown RAG tool requested: %s", tool_call.name)
@@ -264,12 +265,10 @@ class ClimatePolicyAgent(AbstractAgent):
 
     def run(self, query: str) -> RagAnswerModel:
         """Implement the abstract ``run`` method; delegates to ``answer``."""
-
         return self.answer(query)
 
     def answer(self, query: str) -> RagAnswerModel:
         """Answer a user question using iterative document search."""
-
         self._current_run_sources.clear()
         final_answer, _ = self._run_loop(query)
         sources = list(dict.fromkeys(s for s in self._current_run_sources if s))
@@ -284,7 +283,6 @@ class ClimatePolicyAgent(AbstractAgent):
         schema. If the run ends without valid JSON (for example the turn limit is
         reached), the text comes back as ``answer`` with no targets.
         """
-
         self._current_run_sources.clear()
         self.usage_tracker = ResponseUsageTracker(DEFAULT_PRICING)
         self.web_search_calls = 0
@@ -304,22 +302,29 @@ class ClimatePolicyAgent(AbstractAgent):
         try:
             output = ClimateAnswerOutputModel.model_validate_json(final_answer)
         except ValidationError:
-            LOGGER.warning("Final answer was not valid structured JSON; returning it as text")
+            LOGGER.warning(
+                "Final answer was not valid structured JSON; returning it as text"
+            )
             sources = list(dict.fromkeys(s for s in self._current_run_sources if s))
             return StructuredRagAnswerModel(
-                query=query, answer=final_answer, targets=[], sources=sources, usage=usage
+                query=query,
+                answer=final_answer,
+                targets=[],
+                sources=sources,
+                usage=usage,
             )
         return StructuredRagAnswerModel(query=query, usage=usage, **output.model_dump())
 
     def _usage_summary(self, tracker: ResponseUsageTracker) -> UsageModel:
         """Sum token use and estimated cost over every model call of one answer."""
-
         models = [record.model for record in tracker.records if record.model]
         return UsageModel(
             model=models[-1] if models else None,
             model_calls=len(tracker.records),
             input_tokens=tracker.total_input_tokens,
-            cached_input_tokens=sum(record.cached_input_tokens for record in tracker.records),
+            cached_input_tokens=sum(
+                record.cached_input_tokens for record in tracker.records
+            ),
             output_tokens=tracker.total_output_tokens,
             total_tokens=tracker.total_tokens,
             web_search_calls=self.web_search_calls,
@@ -336,7 +341,6 @@ def strip_citation_markers(text: str) -> str:
     With web_search available the model sometimes emits them even for answers
     from local documents; they render as junk like "citeturn0search0".
     """
-
     return WEB_CITATION_MARKER.sub("", text)
 
 
@@ -359,8 +363,10 @@ ANSWER_THEME = Theme(
 
 def print_answer(console: Console, question: str, result: RagAnswerModel) -> None:
     """Render the answer's Markdown in a panel, with the retrieved documents below it."""
-
-    console.print(f"[bold green]Question:[/bold green] [yellow]{escape(question)}[/yellow]", highlight=False)
+    console.print(
+        f"[bold green]Question:[/bold green] [yellow]{escape(question)}[/yellow]",
+        highlight=False,
+    )
     console.print(
         Panel(
             Markdown(result.answer, style=ANSWER_TEXT_COLOUR),
@@ -373,7 +379,10 @@ def print_answer(console: Console, question: str, result: RagAnswerModel) -> Non
     if result.sources:
         console.print("[bold green]Documents searched:[/bold green]")
         for source in result.sources:
-            console.print(f"  [green]•[/green] [magenta]{escape(source)}[/magenta]", highlight=False)
+            console.print(
+                f"  [green]•[/green] [magenta]{escape(source)}[/magenta]",
+                highlight=False,
+            )
 
 
 app = typer.Typer(add_completion=False)
@@ -418,11 +427,15 @@ def main(
     ] = None,
     web_search_country: Annotated[
         str | None,
-        typer.Option(help="Country code for web search location context (e.g., IT, GB)."),
+        typer.Option(
+            help="Country code for web search location context (e.g., IT, GB)."
+        ),
     ] = None,
     chroma_dir: Annotated[
         str,
-        typer.Option(help="Folder of the ChromaDB vector store built by eu-climate-index."),
+        typer.Option(
+            help="Folder of the ChromaDB vector store built by eu-climate-index."
+        ),
     ] = str(DEFAULT_CHROMA_DIR),
     allow_domain: Annotated[
         list[str] | None,
@@ -433,15 +446,18 @@ def main(
     ] = None,
     any_domain: Annotated[
         bool,
-        typer.Option("--any-domain", help="Let web search read any site (no allowlist)."),
+        typer.Option(
+            "--any-domain", help="Let web search read any site (no allowlist)."
+        ),
     ] = False,
     json_output: Annotated[
         bool,
-        typer.Option("--json", help="Print a structured JSON answer (answer, targets, sources)."),
+        typer.Option(
+            "--json", help="Print a structured JSON answer (answer, targets, sources)."
+        ),
     ] = False,
 ) -> None:
     """Ask a question about EU climate policy and get a cited answer."""
-
     # Build web_search_location dict if city or country provided
     web_search_location = None
     if web_search_city or web_search_country:

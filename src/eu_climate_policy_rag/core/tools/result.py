@@ -3,17 +3,14 @@
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Generic, TypeVar
 
 from pydantic import BaseModel
 
 from eu_climate_policy_rag.core.tools.errors import ToolErrorPayload
 
-ResultT = TypeVar("ResultT")
-
 
 @dataclass(frozen=True)
-class ToolResult(Generic[ResultT]):
+class ToolResult[ResultT]:
     """Structured result of one tool execution."""
 
     ok: bool
@@ -35,7 +32,6 @@ class ToolResult(Generic[ResultT]):
         metadata: dict[str, object] | None = None,
     ) -> "ToolResult[ResultT]":
         """Create a successful JSON-mode tool result."""
-
         output = json.dumps({"ok": True, "data": _to_jsonable(value)})
         return cls(
             ok=True,
@@ -56,7 +52,6 @@ class ToolResult(Generic[ResultT]):
         metadata: dict[str, object] | None = None,
     ) -> "ToolResult[object]":
         """Create a failed JSON-mode tool result."""
-
         payload = ToolErrorPayload.from_exception(error)
         output = json.dumps({"ok": False, "error": payload.to_dict()})
         return cls(
@@ -70,7 +65,6 @@ class ToolResult(Generic[ResultT]):
 
     def to_responses_output(self) -> dict[str, object]:
         """Return an OpenAI Responses `function_call_output` item."""
-
         if self.call_id is None:
             msg = "call_id is required to build a Responses function_call_output."
             raise ValueError(msg)
@@ -83,7 +77,6 @@ class ToolResult(Generic[ResultT]):
 
 def _to_jsonable(value: object) -> object:
     """Convert common structured Python values into JSON-serializable values."""
-
     if isinstance(value, BaseModel):
         return value.model_dump(mode="json")
     if isinstance(value, Mapping):

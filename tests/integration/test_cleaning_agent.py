@@ -30,10 +30,7 @@ def test_cleaning_tools_are_native_function_tools(tmp_path) -> None:
     registry = build_cleaning_tools(toolbox)
 
     assert registry.function_tools
-    assert all(
-        type(tool) is FunctionTool
-        for tool in registry.function_tools
-    )
+    assert all(type(tool) is FunctionTool for tool in registry.function_tools)
 
 
 def test_cleaning_metrics_middleware_observes_mutating_tools_without_changing_results(

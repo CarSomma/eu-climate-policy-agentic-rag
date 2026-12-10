@@ -26,7 +26,6 @@ UNSUPPORTED_KEYS = {
 
 def normalize_openai_schema(schema: Mapping[str, object]) -> dict[str, object]:
     """Normalize a JSON Schema-like mapping for OpenAI strict function tools."""
-
     working = deepcopy(dict(schema))
     definitions = working.get("$defs")
     if not isinstance(definitions, dict):

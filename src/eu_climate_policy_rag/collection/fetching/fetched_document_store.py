@@ -13,7 +13,6 @@ class FetchedDocumentStore:
 
     def existing_hashes(self, directory: str | Path | None = None) -> set[str]:
         """Return content hashes for Markdown files already in a directory."""
-
         output_dir = Path(directory) if directory is not None else self.output_directory
         return existing_markdown_hashes(output_dir)
 
@@ -24,7 +23,6 @@ class FetchedDocumentStore:
         directory: str | Path | None = None,
     ) -> Path:
         """Write Markdown to disk and return the file path."""
-
         output_dir = Path(directory) if directory is not None else self.output_directory
         output_dir.mkdir(parents=True, exist_ok=True)
         filepath = output_dir / filename

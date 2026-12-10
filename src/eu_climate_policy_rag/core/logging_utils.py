@@ -4,23 +4,22 @@ import logging
 import sys
 from dataclasses import dataclass
 
-
 RESET = "\033[0m"
 BOLD = "\033[1m"
-NAME_COLOR = "\033[1;96m"   # bold bright-cyan for the logger name
+NAME_COLOR = "\033[1;96m"  # bold bright-cyan for the logger name
 LEVEL_COLORS = {
-    logging.DEBUG: "\033[36m",      # cyan
-    logging.INFO: "\033[32m",       # green
-    logging.WARNING: "\033[33m",    # yellow
-    logging.ERROR: "\033[31m",      # red
-    logging.CRITICAL: "\033[1;35m", # bold magenta
+    logging.DEBUG: "\033[36m",  # cyan
+    logging.INFO: "\033[32m",  # green
+    logging.WARNING: "\033[33m",  # yellow
+    logging.ERROR: "\033[31m",  # red
+    logging.CRITICAL: "\033[1;35m",  # bold magenta
 }
 MESSAGE_COLORS = {
-    logging.DEBUG: "\033[2;36m",    # dim cyan
-    logging.INFO: "\033[90m",       # grey
-    logging.WARNING: "\033[33m",    # yellow
-    logging.ERROR: "\033[1;31m",    # bold red
-    logging.CRITICAL: "\033[1;35m", # bold magenta
+    logging.DEBUG: "\033[2;36m",  # dim cyan
+    logging.INFO: "\033[90m",  # grey
+    logging.WARNING: "\033[33m",  # yellow
+    logging.ERROR: "\033[1;31m",  # bold red
+    logging.CRITICAL: "\033[1;35m",  # bold magenta
 }
 
 
@@ -33,7 +32,6 @@ class ColoredFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         """Format one log record and restore the original record fields."""
-
         orig_levelname = record.levelname
         orig_name = record.name
         orig_msg = record.getMessage()
@@ -67,14 +65,15 @@ class ColoredLogger:
 
     def get(self) -> logging.Logger:
         """Create or return a configured project logger."""
-
         logger = logging.getLogger(self.name)
         logger.setLevel(self.level)
         logger.propagate = False
 
         if not logger.handlers:
             handler = logging.StreamHandler()
-            use_color = sys.stderr.isatty() if self.use_color is None else self.use_color
+            use_color = (
+                sys.stderr.isatty() if self.use_color is None else self.use_color
+            )
             handler.setFormatter(ColoredFormatter(use_color=use_color))
             logger.addHandler(handler)
 
@@ -85,5 +84,4 @@ class ColoredLogger:
 
 def get_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     """Return a configured colored logger for a module."""
-
     return ColoredLogger(name=name, level=level).get()

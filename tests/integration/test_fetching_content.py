@@ -6,13 +6,13 @@ from eu_climate_policy_rag.collection.fetching.content_cache import (
     CachedContentStore,
     ContentCache,
 )
-from eu_climate_policy_rag.collection.fetching.fetched_document_store import (
-    FetchedDocumentStore,
-)
 from eu_climate_policy_rag.collection.fetching.fetch_agent import DocumentFetchAgent
 from eu_climate_policy_rag.collection.fetching.fetch_toolbox import (
     DocumentFetchToolbox,
     _filename_from_content_disposition,
+)
+from eu_climate_policy_rag.collection.fetching.fetched_document_store import (
+    FetchedDocumentStore,
 )
 
 

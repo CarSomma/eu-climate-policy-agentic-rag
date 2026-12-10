@@ -3,11 +3,13 @@
 from collections.abc import Callable
 from typing import Any
 
-from eu_climate_policy_rag.collection.fetching.content_cache import CachedContentStore
-from eu_climate_policy_rag.collection.fetching.playwright_navigator import PlaywrightNavigator
 from eu_climate_policy_rag.collection.document_urls import (
     filename_from_url,
     is_document_url,
+)
+from eu_climate_policy_rag.collection.fetching.content_cache import CachedContentStore
+from eu_climate_policy_rag.collection.fetching.playwright_navigator import (
+    PlaywrightNavigator,
 )
 from eu_climate_policy_rag.core.logging_utils import get_logger
 
@@ -29,7 +31,6 @@ class BrowserContentCapture:
 
     async def click_download_button(self, url: str, button_text: str) -> dict[str, Any]:
         """Click a button and cache the downloaded file or HTML fallback."""
-
         LOGGER.info("Clicking download button %r on %s", button_text, url)
         async with self.navigator_factory(
             default_wait_ms=self.default_wait_ms,
@@ -69,7 +70,6 @@ class BrowserContentCapture:
 
     async def click_and_capture(self, url: str, link_href: str) -> dict[str, Any]:
         """Fetch a document link directly or navigate to an HTML page and cache it."""
-
         LOGGER.info("Capturing link: %s", link_href)
         async with self.navigator_factory(
             default_wait_ms=self.default_wait_ms,
@@ -106,7 +106,6 @@ class BrowserContentCapture:
 
 def filename_from_content_disposition(content_disposition: str) -> str | None:
     """Extract a filename parameter from a Content-Disposition header."""
-
     if "filename=" not in content_disposition:
         return None
     return content_disposition.split("filename=", maxsplit=1)[-1].strip().strip('"')

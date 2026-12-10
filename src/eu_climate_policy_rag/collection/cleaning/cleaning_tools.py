@@ -31,7 +31,6 @@ class CleaningToolMetricsMiddleware(ToolMiddleware):
 
     def after_call(self, context: ToolContext, result: object) -> object:
         """Observe cleaning tool results without changing model-visible values."""
-
         if context.tool_name not in OBSERVED_CLEANING_TOOLS:
             return result
         if not isinstance(result, dict):
@@ -59,7 +58,6 @@ def build_cleaning_tools(
     middleware: Sequence[ToolMiddleware] | None = None,
 ) -> ToolRegistry:
     """Build OpenAI tools for the cleaning curation workflow."""
-
     return ToolRegistry(
         [
             FunctionTool(

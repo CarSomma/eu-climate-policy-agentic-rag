@@ -50,7 +50,6 @@ class ToolErrorPayload:
     @classmethod
     def from_exception(cls, error: BaseException) -> "ToolErrorPayload":
         """Build a payload from an exception."""
-
         if isinstance(error, ToolFrameworkError):
             return cls(
                 type=error.__class__.__name__,
@@ -66,7 +65,6 @@ class ToolErrorPayload:
 
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-serializable dictionary."""
-
         return {
             "type": self.type,
             "message": self.message,

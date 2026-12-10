@@ -4,11 +4,13 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from gitsource import chunk_documents
 import typer
+from gitsource import chunk_documents
 
 from eu_climate_policy_rag.collection.cleaning.cleaning_agent import (
     CLEANING_AGENT_INSTRUCTIONS as CLEANING_AGENT_INSTRUCTIONS,
+)
+from eu_climate_policy_rag.collection.cleaning.cleaning_agent import (
     CleaningCurationAgent,
 )
 from eu_climate_policy_rag.collection.cleaning.cleaning_toolbox import CleaningToolbox
@@ -85,7 +87,6 @@ def run_cli(
     ] = None,
 ) -> None:
     """Clean fetched Markdown and write one JSON record per kept file."""
-
     config = IngestionConfigModel(
         input_directory=input_directory,
         output_path=output_path,
@@ -119,7 +120,6 @@ def chunk_records(
     chunk_step: int = 1000,
 ) -> list[dict[str, object]]:
     """Return sliding-window chunks for cleaned RAG records."""
-
     documents = [
         {
             **record,
@@ -172,7 +172,6 @@ def _chunk_output_file(
 
 def main() -> None:
     """Run the Typer command-line interface."""
-
     typer.run(run_cli)
 
 

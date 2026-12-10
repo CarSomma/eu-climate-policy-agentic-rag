@@ -17,14 +17,12 @@ class ContentCache:
 
     def add(self, item: CachedContent) -> str:
         """Store a cache item and return its short content identifier."""
-
         content_id = uuid.uuid4().hex[:8]
         self._items[content_id] = item
         return content_id
 
     def pop(self, content_id: str) -> CachedContent | None:
         """Remove and return a cached item by content identifier."""
-
         return self._items.pop(content_id, None)
 
 
@@ -36,13 +34,11 @@ class CachedContentStore:
 
     def cache_html(self, url: str, title: str, html: str) -> dict[str, Any]:
         """Cache HTML content and return tool-facing metadata."""
-
         content_id = self.cache.add({"format": "html", "html": html, "title": title})
         return {"url": url, "title": title, "format": "html", "content_id": content_id}
 
     def cache_file_bytes(self, filename: str, file_bytes: bytes) -> dict[str, Any]:
         """Cache fetched file bytes in a temporary file."""
-
         suffix = Path(filename).suffix.lower() or ".bin"
         tmp_path = _write_temp_file(file_bytes, suffix)
 
@@ -54,7 +50,6 @@ class CachedContentStore:
 
     async def cache_download(self, filename: str, save_as: Any) -> dict[str, Any]:
         """Save a Playwright download to a temporary file and cache it."""
-
         suffix = Path(filename).suffix or ".bin"
         tmp_path = _empty_temp_path(suffix)
         await save_as(tmp_path)
@@ -73,20 +68,12 @@ class CachedContentStore:
 
 def _write_temp_file(file_bytes: bytes, suffix: str) -> str:
     """Write bytes to a named temporary file and return its path."""
-
-    tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
-    try:
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         tmp.write(file_bytes)
         return tmp.name
-    finally:
-        tmp.close()
 
 
 def _empty_temp_path(suffix: str) -> str:
     """Create an empty named temporary file and return its path."""
-
-    tmp = tempfile.NamedTemporaryFile(suffix=suffix, delete=False)
-    try:
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
         return tmp.name
-    finally:
-        tmp.close()

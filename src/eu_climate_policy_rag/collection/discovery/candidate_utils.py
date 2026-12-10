@@ -8,7 +8,6 @@ from eu_climate_policy_rag.collection.document_urls import (
 )
 from eu_climate_policy_rag.core.types import DocumentCandidate, Link
 
-
 DocumentFilter = Callable[[DocumentCandidate], bool]
 
 
@@ -17,7 +16,6 @@ def flatten_sections(
     url_normalizer: UrlNormalizer | None = None,
 ) -> list[DocumentCandidate]:
     """Flatten section-grouped discovered links while preserving the section name."""
-
     normalizer = url_normalizer or UrlNormalizer()
     flattened = []
     for section, links in sections.items():
@@ -36,7 +34,6 @@ def deduplicate_documents(
     documents: Sequence[DocumentCandidate],
 ) -> list[DocumentCandidate]:
     """Deduplicate documents by canonical document identity."""
-
     deduplicated = []
     seen_keys = set()
     for document in documents:
@@ -54,7 +51,6 @@ def select_documents(
     limit: int | None = None,
 ) -> list[DocumentCandidate]:
     """Return documents accepted by a filter, optionally capped by a limit."""
-
     selected = [document for document in documents if document_filter(document)]
     if limit is not None:
         return selected[:limit]
@@ -63,13 +59,11 @@ def select_documents(
 
 def is_relevant_document(document: DocumentCandidate) -> bool:
     """Return True when a discovered document title looks relevant."""
-
     return has_climate_signal(document["title"])
 
 
 def has_climate_signal(text: str) -> bool:
     """Return True when text appears relevant to EU climate policy."""
-
     climate_terms = (
         "climate",
         "greenhouse",

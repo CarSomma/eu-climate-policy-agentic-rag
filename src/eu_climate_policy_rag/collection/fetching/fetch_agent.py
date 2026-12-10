@@ -6,6 +6,7 @@ from typing import Any
 
 from openai import OpenAI
 
+from eu_climate_policy_rag.collection.document_quality import DocumentQualityCheck
 from eu_climate_policy_rag.collection.fetching.content_cache import ContentCache
 from eu_climate_policy_rag.collection.fetching.fetch_logging import (
     log_message_output,
@@ -13,7 +14,6 @@ from eu_climate_policy_rag.collection.fetching.fetch_logging import (
     preview_args,
 )
 from eu_climate_policy_rag.collection.fetching.fetch_toolbox import DocumentFetchToolbox
-from eu_climate_policy_rag.collection.document_quality import DocumentQualityCheck
 from eu_climate_policy_rag.collection.fetching.fetch_tools import build_fetch_tools
 from eu_climate_policy_rag.core.agent import AbstractAgent
 from eu_climate_policy_rag.core.logging_utils import get_logger
@@ -86,19 +86,16 @@ class DocumentFetchAgent(AbstractAgent):
     @property
     def cache(self) -> ContentCache:
         """Cache used by the fetch toolbox."""
-
         return self.toolbox.cache
 
     @property
     def quality_check(self) -> DocumentQualityCheck:
         """Quality check used by the fetch toolbox."""
-
         return self.toolbox.quality_check
 
     @property
     def output_directory(self) -> Path:
         """Directory where fetched Markdown is saved."""
-
         return self.toolbox.output_directory
 
     @output_directory.setter
@@ -107,22 +104,18 @@ class DocumentFetchAgent(AbstractAgent):
 
     async def get_page_snapshot(self, url: str) -> PageSnapshot:
         """Compatibility wrapper for the toolbox page snapshot operation."""
-
         return await self.toolbox.get_page_snapshot(url)
 
     async def click_download_button(self, url: str, button_text: str) -> dict[str, Any]:
         """Compatibility wrapper for the toolbox download-button operation."""
-
         return await self.toolbox.click_download_button(url, button_text)
 
     async def click_and_capture(self, url: str, link_href: str) -> dict[str, Any]:
         """Compatibility wrapper for the toolbox link-capture operation."""
-
         return await self.toolbox.click_and_capture(url, link_href)
 
     def convert_to_markdown(self, content_id: str) -> dict[str, Any]:
         """Compatibility wrapper for the toolbox Markdown conversion operation."""
-
         return self.toolbox.convert_to_markdown(content_id)
 
     def save_content_to_file(
@@ -132,18 +125,15 @@ class DocumentFetchAgent(AbstractAgent):
         directory: str = "climate_policy_docs",
     ) -> dict[str, Any]:
         """Compatibility wrapper for the toolbox file-save operation."""
-
         return self.toolbox.save_content_to_file(markdown_id, filename, directory)
 
     async def run_tool(self, name: str, args: dict[str, Any]) -> str:
         """Dispatch OpenAI tool calls to registered fetch tools."""
-
         result = await self._run_tool_by_name(name, args)
         return json.dumps(result)
 
     async def _run_tool_by_name(self, name: str, args: dict[str, Any]) -> Any:
         """Validate and run a registered fetch tool."""
-
         if self.tool_registry.get(name) is None:
             LOGGER.error("Unknown tool requested: %s", name)
             return {"error": f"Unknown tool: {name}"}
@@ -158,7 +148,6 @@ class DocumentFetchAgent(AbstractAgent):
 
     async def _execute_tool_call_async(self, tool_call: Any) -> dict[str, Any]:
         """Dispatch a function_call message to the matching fetch tool."""
-
         arguments = json.loads(tool_call.arguments)
         LOGGER.info("Calling tool: %s args=%s", tool_call.name, preview_args(arguments))
         result = await self._run_tool_by_name(tool_call.name, arguments)
@@ -172,13 +161,13 @@ class DocumentFetchAgent(AbstractAgent):
 
     def _on_message(self, message: Any) -> None:
         """Log LLM text messages during the fetch loop."""
-
         log_message_output([message])
 
     def run(self, query: str) -> Any:
         """Implement the abstract ``run`` method; use ``fetch_document`` for async entry."""
-
-        raise NotImplementedError("DocumentFetchAgent is async — use fetch_document() instead.")
+        raise NotImplementedError(
+            "DocumentFetchAgent is async — use fetch_document() instead."
+        )
 
     async def fetch_document(
         self,
@@ -186,7 +175,6 @@ class DocumentFetchAgent(AbstractAgent):
         max_turns: int | None = None,
     ) -> str:
         """Use an LLM tool loop to fetch, convert, and save a relevant document."""
-
         if max_turns is not None:
             self.max_turns = max_turns
         LOGGER.info("Starting fetch-agent loop for URL: %s", url)

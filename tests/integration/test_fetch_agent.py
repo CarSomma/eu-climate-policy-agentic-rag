@@ -77,10 +77,7 @@ def test_fetch_tools_are_native_function_tools(tmp_path) -> None:
     registry = build_fetch_tools(mock_toolbox)
 
     assert registry.function_tools
-    assert all(
-        type(tool) is FunctionTool
-        for tool in registry.function_tools
-    )
+    assert all(type(tool) is FunctionTool for tool in registry.function_tools)
 
 
 def test_fetch_agent_exposes_class_backed_tool_schemas() -> None:

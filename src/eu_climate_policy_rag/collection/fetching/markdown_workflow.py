@@ -3,13 +3,15 @@
 from pathlib import Path
 from typing import Any
 
+from eu_climate_policy_rag.collection.content_hashing import hash_markdown_content
+from eu_climate_policy_rag.collection.document_quality import DocumentQualityCheck
 from eu_climate_policy_rag.collection.fetching.content_cache import ContentCache
-from eu_climate_policy_rag.collection.fetching.markdown_conversion import MarkdownConverter
 from eu_climate_policy_rag.collection.fetching.fetched_document_store import (
     FetchedDocumentStore,
 )
-from eu_climate_policy_rag.collection.content_hashing import hash_markdown_content
-from eu_climate_policy_rag.collection.document_quality import DocumentQualityCheck
+from eu_climate_policy_rag.collection.fetching.markdown_conversion import (
+    MarkdownConverter,
+)
 from eu_climate_policy_rag.core.logging_utils import get_logger
 
 LOGGER = get_logger(__name__)
@@ -32,7 +34,6 @@ class MarkdownFetchWorkflow:
 
     def convert_to_markdown(self, content_id: str) -> dict[str, Any]:
         """Convert cached HTML or binary content to Markdown and cache it."""
-
         cached = self.cache.pop(content_id)
         if cached is None:
             LOGGER.error("Unknown content_id requested: %s", content_id)
@@ -73,7 +74,6 @@ class MarkdownFetchWorkflow:
         directory: str = "climate_policy_docs",
     ) -> dict[str, Any]:
         """Write cached Markdown content to disk when it passes quality checks."""
-
         cached = self.cache.pop(markdown_id)
         if cached is None:
             LOGGER.error("Unknown markdown_id requested: %s", markdown_id)

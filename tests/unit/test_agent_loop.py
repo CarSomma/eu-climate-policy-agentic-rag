@@ -12,6 +12,8 @@ from eu_climate_policy_rag.core.agent_loop import OpenAIResponsesToolLoop
 from eu_climate_policy_rag.core.tools import (
     FunctionTool,
     PydanticSchemaProvider,
+)
+from eu_climate_policy_rag.core.tools import (
     ToolRegistry as NativeToolRegistry,
 )
 from eu_climate_policy_rag.core.tools.adapters import OpenAIResponsesToolAdapter
@@ -32,7 +34,6 @@ class EchoInput(BaseModel):
 
 def echo_handler(text: str) -> dict[str, str]:
     """Return a predictable structured payload."""
-
     return {"echo": text}
 
 
@@ -45,7 +46,6 @@ class LoopTestAgent(AbstractAgent):
 
 def build_agent(mock_client: MagicMock) -> LoopTestAgent:
     """Build a loop test agent with one local function tool."""
-
     tool = FunctionTool(
         name="echo",
         description="Echo text",
@@ -63,7 +63,6 @@ def build_agent(mock_client: MagicMock) -> LoopTestAgent:
 
 def build_native_agent(mock_client: MagicMock) -> LoopTestAgent:
     """Build a loop test agent with a native provider-neutral registry."""
-
     tool = FunctionTool(
         name="echo",
         description="Echo text",
@@ -81,7 +80,6 @@ def build_native_agent(mock_client: MagicMock) -> LoopTestAgent:
 
 def test_run_loop_appends_function_call_output_and_continues() -> None:
     """The loop should send model tool calls and tool outputs back next turn."""
-
     tool_call = function_call("echo", {"text": "hello"}, "call_echo")
     mock_client = MagicMock()
     mock_client.responses.create.side_effect = [
@@ -109,7 +107,6 @@ def test_run_loop_appends_function_call_output_and_continues() -> None:
 
 def test_agent_create_response_uses_openai_responses_adapter_tools() -> None:
     """Agents should export model-visible tools through the provider adapter."""
-
     mock_client = MagicMock()
     mock_client.responses.create.return_value = response(message("done"))
     agent = build_agent(mock_client)
@@ -124,7 +121,6 @@ def test_agent_create_response_uses_openai_responses_adapter_tools() -> None:
 
 def test_base_agent_converts_tool_result_through_responses_adapter() -> None:
     """Base agent dispatch should let the adapter build function_call_output."""
-
     tool_call = function_call("echo", {"text": "hello"}, "call_echo")
     mock_client = MagicMock()
     agent = build_agent(mock_client)
@@ -143,7 +139,6 @@ def test_base_agent_converts_tool_result_through_responses_adapter() -> None:
 
 def test_agent_accepts_native_tool_registry() -> None:
     """Agents should accept provider-neutral registries at the boundary."""
-
     tool_call = function_call("echo", {"text": "native"}, "call_echo")
     mock_client = MagicMock()
     mock_client.responses.create.side_effect = [
@@ -164,7 +159,6 @@ def test_agent_accepts_native_tool_registry() -> None:
 
 def test_agent_adapter_receives_provider_neutral_registry_for_native_tools() -> None:
     """Native registries should be passed directly to the provider adapter."""
-
     mock_client = MagicMock()
     agent = build_native_agent(mock_client)
 
@@ -174,7 +168,6 @@ def test_agent_adapter_receives_provider_neutral_registry_for_native_tools() -> 
 
 def test_run_loop_handles_multiple_function_calls_before_next_model_turn() -> None:
     """All function calls in one response should receive matching outputs."""
-
     first_call = function_call("echo", {"text": "one"}, "call_one")
     second_call = function_call("echo", {"text": "two"}, "call_two")
     mock_client = MagicMock()
@@ -205,7 +198,6 @@ def test_run_loop_handles_multiple_function_calls_before_next_model_turn() -> No
 
 def test_base_agent_unknown_tool_returns_structured_model_visible_error() -> None:
     """Unknown tools should become structured function_call_output failures."""
-
     tool_call = function_call("missing_tool", {}, "call_missing")
     mock_client = MagicMock()
     agent = build_agent(mock_client)
@@ -222,7 +214,6 @@ def test_base_agent_unknown_tool_returns_structured_model_visible_error() -> Non
 
 def test_responses_tool_loop_runs_with_callbacks() -> None:
     """The reusable loop should own Responses turn mechanics."""
-
     tool_call = function_call("echo", {"text": "hello"}, "call_echo")
     responses = [response(tool_call), response(message("done"))]
 
@@ -264,7 +255,6 @@ def test_responses_tool_loop_runs_with_callbacks() -> None:
 
 def test_responses_tool_loop_observes_each_response_for_metrics() -> None:
     """The loop should expose every model response to metrics callbacks."""
-
     tool_call = function_call("echo", {"text": "hello"}, "call_echo")
     first_response = response(tool_call)
     second_response = response(message("done"))
@@ -291,7 +281,6 @@ def test_responses_tool_loop_observes_each_response_for_metrics() -> None:
 
 async def test_responses_tool_loop_runs_async_tool_callbacks() -> None:
     """The reusable loop should support async tool dispatch callbacks."""
-
     tool_call = function_call("echo", {"text": "async"}, "call_async")
     responses = [response(tool_call), response(message("done"))]
 
@@ -324,9 +313,10 @@ async def test_responses_tool_loop_runs_async_tool_callbacks() -> None:
     }
 
 
-async def test_responses_tool_loop_runs_same_turn_async_tool_calls_concurrently() -> None:
+async def test_responses_tool_loop_runs_same_turn_async_tool_calls_concurrently() -> (
+    None
+):
     """Async loop should execute same-turn function calls concurrently."""
-
     first_call = function_call("echo", {"text": "one"}, "call_one")
     second_call = function_call("echo", {"text": "two"}, "call_two")
     responses = [response(first_call, second_call), response(message("done"))]
@@ -368,7 +358,6 @@ async def test_responses_tool_loop_runs_same_turn_async_tool_calls_concurrently(
 
 def test_responses_replay_fixture_covers_multiple_function_calls() -> None:
     """Replay helpers should make same-turn tool-call histories easy to assert."""
-
     first_call = function_call("echo", {"text": "one"}, "call_one")
     second_call = function_call("echo", {"text": "two"}, "call_two")
     first_output = function_call_output("call_one", "one")
@@ -404,7 +393,6 @@ def test_responses_replay_fixture_covers_multiple_function_calls() -> None:
 
 def test_responses_replay_fixture_covers_unknown_tool_output() -> None:
     """Replay helpers should preserve structured unknown-tool outputs."""
-
     missing_call = function_call("missing_tool", {}, "call_missing")
     error_output = function_call_output(
         "call_missing",
@@ -433,7 +421,6 @@ def test_responses_replay_fixture_covers_unknown_tool_output() -> None:
 
 def test_responses_replay_fixture_covers_max_turn_behavior() -> None:
     """Replay helpers should make max-turn regressions straightforward."""
-
     first_call = function_call("echo", {"text": "again"}, "call_one")
     second_call = function_call("echo", {"text": "again"}, "call_two")
     replay = ResponsesReplay(

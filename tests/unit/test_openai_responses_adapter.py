@@ -1,7 +1,7 @@
 """Unit tests for the OpenAI Responses tool adapter."""
 
-from collections.abc import Mapping
 import json
+from collections.abc import Mapping
 from typing import Any
 
 import pytest
@@ -36,7 +36,6 @@ class CountingSchemaProvider:
 
     def json_schema(self) -> Mapping[str, object]:
         """Return a schema and count the export."""
-
         self.call_count += 1
         return {
             "type": "object",
@@ -45,7 +44,6 @@ class CountingSchemaProvider:
 
     def validate(self, raw_args: Mapping[str, object]) -> Mapping[str, object]:
         """Return raw args unchanged."""
-
         return raw_args
 
     def dump_validated(
@@ -53,25 +51,21 @@ class CountingSchemaProvider:
         input_obj: Mapping[str, object],
     ) -> Mapping[str, object]:
         """Return validated args unchanged."""
-
         return input_obj
 
 
 def search_handler(query: str) -> dict[str, str]:
     """Return a small structured search result."""
-
     return {"query": query}
 
 
 def passthrough_handler(**kwargs: object) -> dict[str, object]:
     """Return provided keyword arguments."""
-
     return kwargs
 
 
 def build_registry() -> ToolRegistry:
     """Build a registry with one function tool and one built-in tool."""
-
     function_tool = FunctionTool(
         name="search_documents",
         description="Search documents",
@@ -86,7 +80,6 @@ def build_registry() -> ToolRegistry:
 
 def test_openai_responses_adapter_exports_model_visible_tools() -> None:
     """Adapter should compile registry tools into Responses API tool configs."""
-
     adapter = OpenAIResponsesToolAdapter(build_registry())
 
     assert adapter.tools == [
@@ -115,7 +108,6 @@ def test_openai_responses_adapter_exports_model_visible_tools() -> None:
 
 def test_openai_responses_adapter_preserves_schema_aliases() -> None:
     """Compatibility aliases should expose the same Responses tool configs."""
-
     adapter = OpenAIResponsesToolAdapter(build_registry())
 
     assert adapter.openai_tools == adapter.tools
@@ -145,7 +137,6 @@ def test_openai_responses_adapter_does_not_depend_on_function_tool_export() -> N
 
 def test_openai_responses_schema_compiler_compiles_function_tools() -> None:
     """Schema compiler should produce Responses function tool configs."""
-
     function_tool = build_registry().get_function("search_documents")
     assert function_tool is not None
 
@@ -159,7 +150,6 @@ def test_openai_responses_schema_compiler_compiles_function_tools() -> None:
 
 def test_openai_responses_schema_compiler_caches_by_tool_instance() -> None:
     """Compiling the same immutable tool twice should reuse the cached schema."""
-
     schema_provider = CountingSchemaProvider()
     tool = FunctionTool(
         name="cached_search",
@@ -179,7 +169,6 @@ def test_openai_responses_schema_compiler_caches_by_tool_instance() -> None:
 
 def test_openai_responses_schema_compiler_returns_defensive_cached_copies() -> None:
     """Caller mutations should not corrupt later cached schema exports."""
-
     tool = FunctionTool(
         name="stable_search",
         description="Stable search",
@@ -202,7 +191,6 @@ def test_openai_responses_schema_compiler_returns_defensive_cached_copies() -> N
 
 def test_openai_responses_adapter_returns_stable_tools_across_calls() -> None:
     """Adapter exports should stay stable across calls even if callers mutate them."""
-
     schema_provider = CountingSchemaProvider()
     function_tool = FunctionTool(
         name="stable_search",
@@ -240,7 +228,6 @@ def test_openai_responses_schema_compiler_rejects_open_object_schema() -> None:
 
 def test_openai_responses_schema_compiler_rejects_all_of() -> None:
     """Unsupported composition should raise instead of being stripped."""
-
     tool = FunctionTool(
         name="merge_payload",
         description="Merge payload",
@@ -265,7 +252,6 @@ def test_openai_responses_schema_compiler_rejects_all_of() -> None:
 @pytest.mark.parametrize("keyword", ["if", "then", "else"])
 def test_openai_responses_schema_compiler_rejects_conditionals(keyword: str) -> None:
     """JSON Schema conditionals are outside the strict Responses subset."""
-
     tool = FunctionTool(
         name=f"conditional_{keyword}",
         description="Conditional schema",
@@ -285,7 +271,6 @@ def test_openai_responses_schema_compiler_rejects_conditionals(keyword: str) -> 
 
 def test_openai_responses_schema_compiler_rejects_recursive_refs() -> None:
     """Recursive refs should fail locally instead of recursing forever."""
-
     tool = FunctionTool(
         name="walk_tree",
         description="Walk a tree",
@@ -311,7 +296,6 @@ def test_openai_responses_schema_compiler_rejects_recursive_refs() -> None:
 
 def test_openai_responses_schema_compiler_rejects_invalid_function_name() -> None:
     """Function tool names should satisfy OpenAI Responses constraints."""
-
     tool = FunctionTool(
         name="invalid tool name",
         description="Invalid name",
@@ -323,9 +307,10 @@ def test_openai_responses_schema_compiler_rejects_invalid_function_name() -> Non
         OpenAIResponsesSchemaCompiler().compile_function_tool(tool)
 
 
-def test_openai_responses_adapter_converts_tool_results_to_function_call_output() -> None:
+def test_openai_responses_adapter_converts_tool_results_to_function_call_output() -> (
+    None
+):
     """Adapter should convert ToolResult into Responses function_call_output."""
-
     result = ToolResult.success(
         tool_name="search_documents",
         value={"query": "climate"},
@@ -341,8 +326,9 @@ def test_openai_responses_adapter_converts_tool_results_to_function_call_output(
 
 def test_openai_responses_adapter_requires_call_id_for_function_call_output() -> None:
     """Responses function_call_output items require the model-provided call_id."""
-
-    result = ToolResult.success(tool_name="search_documents", value={"query": "climate"})
+    result = ToolResult.success(
+        tool_name="search_documents", value={"query": "climate"}
+    )
 
     with pytest.raises(ValueError, match="call_id"):
         OpenAIResponsesToolAdapter.to_function_call_output(result)

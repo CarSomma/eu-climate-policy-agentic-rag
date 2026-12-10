@@ -1,12 +1,13 @@
 """Discover official document links from EU climate policy pages."""
 
-from collections.abc import Mapping
-from typing import Any, Callable
+from collections.abc import Callable, Mapping
+from typing import Any
 
-from eu_climate_policy_rag.collection.fetching.playwright_navigator import PlaywrightNavigator
+from eu_climate_policy_rag.collection.fetching.playwright_navigator import (
+    PlaywrightNavigator,
+)
 from eu_climate_policy_rag.core.models import LinkModel
 from eu_climate_policy_rag.core.types import Link
-
 
 DOCUMENTATION_URL = (
     "https://climate.ec.europa.eu/eu-action/european-climate-law_en#documentation"
@@ -31,7 +32,6 @@ class DocumentLinkScraper:
         url: str = DOCUMENTATION_URL,
     ) -> dict[str, list[Link]]:
         """Return document links grouped by documentation accordion title."""
-
         async with self.navigator_factory(
             default_wait_ms=self.wait_after_load_ms,
         ) as navigator:
@@ -51,7 +51,6 @@ async def get_doc_links_by_section(
     url: str = DOCUMENTATION_URL,
 ) -> dict[str, list[Link]]:
     """Return document links using the notebook-compatible function API."""
-
     return await DocumentLinkScraper().get_doc_links_by_section(url)
 
 

@@ -25,7 +25,6 @@ class LinkModel(ProjectModel):
     @classmethod
     def strip_required_text(cls, value: str) -> str:
         """Trim required link fields and reject blank values."""
-
         value = value.strip()
         if not value:
             raise ValueError("value cannot be blank")
@@ -42,7 +41,6 @@ class ButtonModel(ProjectModel):
     @classmethod
     def strip_button_text(cls, value: str) -> str:
         """Trim button text and reject blank values."""
-
         value = value.strip()
         if not value:
             raise ValueError("button text cannot be blank")
@@ -169,12 +167,18 @@ class ClimateTargetModel(ProjectModel):
         description="Net greenhouse gas reduction in percent versus baseline_year; "
         "null when the target is not a percentage (e.g. climate neutrality)."
     )
-    baseline_year: int | None = Field(description="Reference year for the reduction, e.g. 1990.")
-    binding: bool = Field(description="True only if an adopted law in force sets this target.")
+    baseline_year: int | None = Field(
+        description="Reference year for the reduction, e.g. 1990."
+    )
+    binding: bool = Field(
+        description="True only if an adopted law in force sets this target."
+    )
     legal_basis: str = Field(
         description='Reference of the document that sets the target, e.g. "Regulation (EU) 2021/1119".'
     )
-    article: str | None = Field(description='Article, e.g. "Article 4(1)", or null if unknown.')
+    article: str | None = Field(
+        description='Article, e.g. "Article 4(1)", or null if unknown.'
+    )
 
 
 class ClimateAnswerOutputModel(ProjectModel):
@@ -222,7 +226,6 @@ class SearchDocumentsInputModel(ProjectModel):
     @classmethod
     def strip_query(cls, value: str) -> str:
         """Trim search text and reject blank queries."""
-
         value = value.strip()
         if not value:
             raise ValueError("query cannot be blank")

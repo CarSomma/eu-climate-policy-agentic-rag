@@ -10,13 +10,11 @@ LOGGER = get_logger(__name__)
 
 def preview_args(args: dict[str, Any]) -> dict[str, str]:
     """Return a compact string preview of tool arguments."""
-
     return {key: str(value)[:80] for key, value in args.items()}
 
 
 def log_message_output(output: list[Any]) -> None:
     """Log text blocks from LLM message outputs."""
-
     for item in output:
         if getattr(item, "type", None) != "message":
             continue
@@ -28,7 +26,6 @@ def log_message_output(output: list[Any]) -> None:
 
 def log_tool_result(tool_name: str, result: str) -> None:
     """Log a compact summary of one fetch-tool result."""
-
     result_preview = json.loads(result)
     if tool_name == "get_page_snapshot":
         LOGGER.info(

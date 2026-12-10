@@ -40,24 +40,23 @@ class PlaywrightNavigator:
     @property
     def browser(self) -> Browser:
         if self._browser is None:
-            raise RuntimeError("PlaywrightNavigator must be used as an async context manager.")
+            raise RuntimeError(
+                "PlaywrightNavigator must be used as an async context manager."
+            )
         return self._browser
 
     async def new_context(self, **kwargs: object) -> BrowserContext:
         """Create a browser context for workflows that need requests or downloads."""
-
         return await self.browser.new_context(**kwargs)
 
     async def new_page(self, context: BrowserContext | None = None) -> Page:
         """Create a page, optionally within an existing browser context."""
-
         if context is not None:
             return await context.new_page()
         return await self.browser.new_page()
 
     async def goto(self, page: Page, url: str, wait_ms: int | None = None) -> None:
         """Navigate a page using the navigator's default load and wait settings."""
-
         await page.goto(url, wait_until=self.wait_until)
         await self.wait(page, wait_ms)
 
@@ -69,14 +68,12 @@ class PlaywrightNavigator:
         wait_ms: int | None = None,
     ) -> Page:
         """Create a page, navigate to a URL, and return the ready page."""
-
         page = await self.new_page(context)
         await self.goto(page, url, wait_ms=wait_ms)
         return page
 
     async def wait(self, page: Page, wait_ms: int | None = None) -> None:
         """Wait for dynamic content after navigation or clicks."""
-
         timeout = self.default_wait_ms if wait_ms is None else wait_ms
         if timeout > 0:
             await page.wait_for_timeout(timeout)
@@ -89,13 +86,13 @@ class PlaywrightNavigator:
         wait_ms: int | None = None,
     ) -> object:
         """Open a URL and evaluate a JavaScript snippet on the loaded page."""
-
         page = await self.open_page(url, wait_ms=wait_ms)
         return await page.evaluate(script)
 
-    async def click_all(self, page: Page, selector: str, wait_ms: int | None = None) -> None:
+    async def click_all(
+        self, page: Page, selector: str, wait_ms: int | None = None
+    ) -> None:
         """Click every element matching a selector, ignoring failed clicks."""
-
         elements = await page.query_selector_all(selector)
         for element in elements:
             try:

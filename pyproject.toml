@@ -54,6 +54,15 @@ markers = [
 [tool.ruff]
 extend-exclude = ["notebooks"]
 
+[tool.ruff.lint]
+# PEP 8 errors, pyflakes, import sorting, pyupgrade (PEP 585/604/695), bugbear,
+# simplify, and PEP 257 docstring style. Long prompt strings are allowed (no E501).
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "D"]
+ignore = ["D1"]  # missing docstrings are not enforced
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
 [tool.coverage.run]
 source = ["src"]
 omit = ["*/tests/*", "*/__init__.py"]

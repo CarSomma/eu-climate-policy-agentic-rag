@@ -1,7 +1,7 @@
 def test_public_root_imports_still_work() -> None:
     from eu_climate_policy_rag import (
-        ClimatePolicyAgent,
         CleaningToolbox,
+        ClimatePolicyAgent,
         DocumentFetchAgent,
         DocumentQualityCheck,
     )

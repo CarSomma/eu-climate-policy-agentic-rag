@@ -16,7 +16,6 @@ async def fetch_selected_documents(
     max_turns: int,
 ) -> list[PipelineFetchResult]:
     """Fetch selected document candidates and return status records."""
-
     results = []
     for index, document in enumerate(documents, start=1):
         LOGGER.info(
@@ -35,7 +34,6 @@ async def fetch_document_candidate(
     max_turns: int,
 ) -> PipelineFetchResult:
     """Fetch one document candidate and return a pipeline result record."""
-
     try:
         before_snapshot = _markdown_snapshot(fetch_agent)
         message = await fetch_agent.fetch_document(
@@ -71,11 +69,12 @@ async def fetch_document_candidate(
 
 def count_fetched(results: Sequence[Mapping[str, str]]) -> int:
     """Count successful fetch result records."""
-
     return sum(1 for result in results if result["status"] == "fetched")
 
 
-def _markdown_snapshot(fetch_agent: DocumentFetchAgent) -> dict[Path, tuple[int, int]] | None:
+def _markdown_snapshot(
+    fetch_agent: DocumentFetchAgent,
+) -> dict[Path, tuple[int, int]] | None:
     output_directory = getattr(fetch_agent, "output_directory", None)
     if not isinstance(output_directory, (str, Path)):
         return None

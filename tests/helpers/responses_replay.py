@@ -10,7 +10,6 @@ from eu_climate_policy_rag.core.agent_loop import OpenAIResponsesToolLoop
 
 def message(text: str) -> SimpleNamespace:
     """Create a Responses API-like message item."""
-
     return SimpleNamespace(type="message", content=[SimpleNamespace(text=text)])
 
 
@@ -20,7 +19,6 @@ def function_call(
     call_id: str,
 ) -> SimpleNamespace:
     """Create a Responses API-like function_call item."""
-
     return SimpleNamespace(
         type="function_call",
         name=name,
@@ -31,7 +29,6 @@ def function_call(
 
 def response(*output: SimpleNamespace) -> SimpleNamespace:
     """Create a Responses API-like response object."""
-
     return SimpleNamespace(output=list(output))
 
 
@@ -40,7 +37,6 @@ def function_call_output(
     output: str,
 ) -> dict[str, str]:
     """Create a Responses API-like function_call_output item."""
-
     return {
         "type": "function_call_output",
         "call_id": call_id,
@@ -63,9 +59,10 @@ class ResponsesReplay:
         self.max_turns = max_turns
         self.seen_histories: list[list[Any]] = []
 
-    def run(self, *, query: str = "Question", instructions: str = "Use tools.") -> tuple[str, list[Any]]:
+    def run(
+        self, *, query: str = "Question", instructions: str = "Use tools."
+    ) -> tuple[str, list[Any]]:
         """Run the replay through the sync Responses tool loop."""
-
         loop = OpenAIResponsesToolLoop(
             create_response=self.create_response,
             execute_tool_call=self.execute_tool_call,
@@ -75,7 +72,6 @@ class ResponsesReplay:
 
     def create_response(self, history: list[Any]) -> SimpleNamespace:
         """Return the next response and record the incoming message history."""
-
         self.seen_histories.append(list(history))
         if not self._responses:
             msg = "Responses replay is exhausted."
@@ -84,7 +80,6 @@ class ResponsesReplay:
 
     def execute_tool_call(self, call: Any) -> dict[str, str]:
         """Return the configured output for a replayed function call."""
-
         try:
             return self.tool_outputs[call.call_id]
         except KeyError as exc:

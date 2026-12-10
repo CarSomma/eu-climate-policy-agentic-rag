@@ -19,7 +19,6 @@ class BuiltinTool:
         external_web_access: bool | None = None,
     ) -> "BuiltinTool":
         """Create an OpenAI Responses `web_search` tool configuration."""
-
         config: dict[str, object] = {}
         if user_location is not None:
             config["user_location"] = {"type": "approximate", **dict(user_location)}
@@ -30,7 +29,6 @@ class BuiltinTool:
     @classmethod
     def from_mapping(cls, value: Mapping[str, object]) -> "BuiltinTool":
         """Create a built-in tool from an existing provider config mapping."""
-
         tool_type = value.get("type")
         if not isinstance(tool_type, str) or not tool_type:
             msg = "Built-in tool mappings must include a non-empty string 'type'."
@@ -42,5 +40,4 @@ class BuiltinTool:
 
     def to_openai_tool(self) -> dict[str, object]:
         """Return this built-in tool in OpenAI Responses API format."""
-
         return {"type": self.type, **dict(self.config)}

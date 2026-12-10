@@ -1,7 +1,7 @@
 """OpenAI Responses API adapter for provider-neutral tool registries."""
 
-from copy import deepcopy
 import re
+from copy import deepcopy
 
 from eu_climate_policy_rag.core.tools.errors import SchemaGenerationError
 from eu_climate_policy_rag.core.tools.function import FunctionTool
@@ -26,7 +26,6 @@ class OpenAIResponsesSchemaCompiler:
         tool: FunctionTool[object, object],
     ) -> dict[str, object]:
         """Return a function tool config in OpenAI Responses API format."""
-
         cache_key = id(tool)
         cached = self._function_tool_cache.get(cache_key)
         if cached is not None:
@@ -68,7 +67,6 @@ class OpenAIResponsesToolAdapter:
     @property
     def tools(self) -> list[dict[str, object]]:
         """Return all registry tools in OpenAI Responses API format."""
-
         return [
             *[
                 self.schema_compiler.compile_function_tool(tool)
@@ -80,17 +78,14 @@ class OpenAIResponsesToolAdapter:
     @property
     def openai_tools(self) -> list[dict[str, object]]:
         """Compatibility alias for OpenAI Responses API tool configs."""
-
         return self.tools
 
     @property
     def schemas(self) -> list[dict[str, object]]:
         """Compatibility alias for OpenAI Responses API tool configs."""
-
         return self.tools
 
     @staticmethod
     def to_function_call_output(result: ToolResult[object]) -> dict[str, object]:
         """Convert a structured tool result to a Responses function_call_output."""
-
         return result.to_responses_output()

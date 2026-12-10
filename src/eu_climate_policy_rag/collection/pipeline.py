@@ -6,27 +6,26 @@ from typing import Annotated
 
 import typer
 
-from eu_climate_policy_rag.collection.discovery.document_link_scraper import (
-    DOCUMENTATION_URL,
-    DocumentLinkScraper,
-)
-from eu_climate_policy_rag.collection.fetching.fetch_agent import DocumentFetchAgent
 from eu_climate_policy_rag.collection.discovery.candidate_discovery import (
     discover_document_candidates,
-)
-from eu_climate_policy_rag.collection.fetch_pipeline_steps import (
-    count_fetched,
-    fetch_selected_documents,
 )
 from eu_climate_policy_rag.collection.discovery.candidate_utils import (
     DocumentFilter,
     is_relevant_document,
     select_documents,
 )
+from eu_climate_policy_rag.collection.discovery.document_link_scraper import (
+    DOCUMENTATION_URL,
+    DocumentLinkScraper,
+)
+from eu_climate_policy_rag.collection.fetch_pipeline_steps import (
+    count_fetched,
+    fetch_selected_documents,
+)
+from eu_climate_policy_rag.collection.fetching.fetch_agent import DocumentFetchAgent
 from eu_climate_policy_rag.core.logging_utils import get_logger
 from eu_climate_policy_rag.core.models import PipelineConfigModel, PipelineResultModel
 from eu_climate_policy_rag.core.types import DocumentCandidate
-
 
 LOGGER = get_logger(__name__)
 
@@ -98,7 +97,6 @@ async def discover_documents(
     scraper: DocumentLinkScraper | None = None,
 ) -> list[DocumentCandidate]:
     """Return deduplicated discovered document candidates without fetching content."""
-
     return await discover_document_candidates(source_url, scraper)
 
 
@@ -152,7 +150,6 @@ def run_cli(
     ] = False,
 ) -> None:
     """Discover, preselect, fetch, and save EU climate policy documents from the CLI."""
-
     document_filter = (lambda _: True) if fetch_all else None
     result = asyncio.run(
         run_fetch_pipeline(
@@ -177,7 +174,6 @@ def run_cli(
 
 def main() -> None:
     """Run the Typer command-line interface."""
-
     typer.run(run_cli)
 
 

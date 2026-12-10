@@ -13,7 +13,6 @@ from eu_climate_policy_rag.collection.document_quality import (
 
 def clean_markdown(markdown: str) -> str:
     """Remove common boilerplate and PDF conversion artifacts from Markdown."""
-
     text = markdown.replace("\f", "\n")
     lines = []
     previous_blank = False
@@ -35,13 +34,11 @@ def clean_markdown(markdown: str) -> str:
 
 def normalize_line(line: str) -> str:
     """Normalize whitespace inside one converted Markdown line."""
-
     return re.sub(r"\s+", " ", line).strip()
 
 
 def should_drop_line(line: str) -> bool:
     """Return True for boilerplate, navigation, and PDF page artifact lines."""
-
     lower_line = line.lower()
     if not line:
         return False
@@ -57,14 +54,11 @@ def should_drop_line(line: str) -> bool:
         return True
     if lower_line.startswith(("print isbn", "pdf isbn", "isbn ", "doi:")):
         return True
-    if lower_line.startswith(("reuse is authorised", "reuse of this document")):
-        return True
-    return False
+    return lower_line.startswith(("reuse is authorised", "reuse of this document"))
 
 
 def metadata_from_path(path: Path) -> dict[str, Any]:
     """Infer simple RAG metadata from a Markdown filename."""
-
     title = path.stem.replace("_", " ").replace("-", " ").strip()
     return {
         "title": title,
@@ -75,7 +69,6 @@ def metadata_from_path(path: Path) -> dict[str, Any]:
 
 def infer_topic(text: str) -> str:
     """Infer a coarse topic label from a filename or title."""
-
     text_lower = text.lower()
     if "2040" in text_lower:
         return "climate_target_2040"
@@ -92,12 +85,10 @@ def infer_topic(text: str) -> str:
 
 def has_enough_climate_signal(text: str, threshold: int = 2) -> bool:
     """Return True when text contains enough climate-policy keywords."""
-
     text_lower = text.lower()
     return sum(1 for keyword in CLIMATE_KEYWORDS if keyword in text_lower) >= threshold
 
 
 def hash_markdown(markdown: str) -> str:
     """Return a stable content hash for cleaned Markdown."""
-
     return hash_markdown_content(markdown)

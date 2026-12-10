@@ -12,8 +12,10 @@ from eu_climate_policy_rag.core.tools import (
     ToolExecutor,
     ToolRegistry,
 )
-from eu_climate_policy_rag.core.tools.middleware import ToolMiddleware
-from eu_climate_policy_rag.core.tools.middleware import ToolMetricsMiddleware
+from eu_climate_policy_rag.core.tools.middleware import (
+    ToolMetricsMiddleware,
+    ToolMiddleware,
+)
 
 
 class AddInput(BaseModel):
@@ -25,13 +27,11 @@ class AddInput(BaseModel):
 
 def add_handler(left: int, right: int) -> dict[str, int]:
     """Add two integers."""
-
     return {"sum": left + right}
 
 
 def build_tool() -> FunctionTool[AddInput, dict[str, int]]:
     """Build one test function tool."""
-
     return FunctionTool(
         name="add_numbers",
         description="Add two non-negative integers",
@@ -87,7 +87,6 @@ class ArgumentInjectionMiddleware(ToolMiddleware):
 
 def test_tool_executor_runs_sync_middleware_hooks_in_order() -> None:
     """Sync execution should run middleware around validation and calls."""
-
     middleware = RecordingMiddleware()
     executor = ToolExecutor(
         ToolRegistry(function_tools=[build_tool()]),
@@ -109,7 +108,6 @@ def test_tool_executor_runs_sync_middleware_hooks_in_order() -> None:
 
 def test_tool_executor_middleware_can_inject_arguments_before_validation() -> None:
     """Middleware should support repo use cases like fetch argument injection."""
-
     executor = ToolExecutor(
         ToolRegistry(function_tools=[build_tool()]),
         middleware=[ArgumentInjectionMiddleware()],
@@ -123,14 +121,12 @@ def test_tool_executor_middleware_can_inject_arguments_before_validation() -> No
 
 async def async_add_handler(left: int, right: int) -> dict[str, int]:
     """Async arithmetic handler for middleware tests."""
-
     return {"sum": left + right}
 
 
 @pytest.mark.asyncio
 async def test_tool_executor_runs_middleware_for_async_execution() -> None:
     """Async execution should use the same middleware lifecycle."""
-
     middleware = RecordingMiddleware()
     tool = FunctionTool(
         name="async_add_numbers",
@@ -158,7 +154,6 @@ async def test_tool_executor_runs_middleware_for_async_execution() -> None:
 
 def test_tool_metrics_middleware_records_success_metadata() -> None:
     """Metrics middleware should record successful tool execution metadata."""
-
     events = []
     middleware = ToolMetricsMiddleware(events.append)
     executor = ToolExecutor(
@@ -178,7 +173,6 @@ def test_tool_metrics_middleware_records_success_metadata() -> None:
 
 def test_tool_metrics_middleware_records_validation_errors() -> None:
     """Metrics middleware should observe validation failures."""
-
     events = []
     middleware = ToolMetricsMiddleware(events.append)
     executor = ToolExecutor(
