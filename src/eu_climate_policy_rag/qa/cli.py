@@ -1,11 +1,12 @@
 """The ``eu-climate-ask`` command-line interface."""
 
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 from rich.console import Console
 
-from eu_climate_policy_rag.qa.rag import ClimatePolicyAgent
+from eu_climate_policy_rag.core.models import DEFAULT_MODEL
+from eu_climate_policy_rag.qa.rag import AgentOptions, ClimatePolicyAgent
 from eu_climate_policy_rag.qa.rendering import ANSWER_THEME, print_answer
 from eu_climate_policy_rag.qa.vector_store import DEFAULT_CHROMA_DIR
 from eu_climate_policy_rag.qa.web_search import DEFAULT_WEB_ALLOWED_DOMAINS
@@ -25,7 +26,7 @@ def main(
             help="Search a JSON file instead of the vector store (embeds it in memory on every run).",
         ),
     ] = None,
-    model: Annotated[str, typer.Option(help="OpenAI model to use.")] = "gpt-5.4-mini",
+    model: Annotated[str, typer.Option(help="OpenAI model to use.")] = DEFAULT_MODEL,
     num_results: Annotated[
         int,
         typer.Option(help="Number of documents to retrieve."),
@@ -92,7 +93,7 @@ def main(
         if web_search_country:
             web_search_location["country"] = web_search_country
 
-    options: dict[str, Any] = {
+    options: AgentOptions = {
         "model": model,
         "num_results": num_results,
         "max_chars_per_doc": max_chars_per_doc,

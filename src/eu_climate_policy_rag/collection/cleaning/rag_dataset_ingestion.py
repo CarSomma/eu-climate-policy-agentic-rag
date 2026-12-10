@@ -15,7 +15,7 @@ from eu_climate_policy_rag.collection.cleaning.cleaning_agent import (
 )
 from eu_climate_policy_rag.collection.cleaning.cleaning_toolbox import CleaningToolbox
 from eu_climate_policy_rag.core.logging_utils import get_logger
-from eu_climate_policy_rag.core.models import IngestionConfigModel
+from eu_climate_policy_rag.core.models import DEFAULT_MODEL, IngestionConfigModel
 
 LOGGER = get_logger(__name__)
 
@@ -44,7 +44,7 @@ def run_cli(
             help="OpenAI model to use for cleaning curation.",
             show_default=True,
         ),
-    ] = "gpt-5.4-mini",
+    ] = DEFAULT_MODEL,
     max_turns: Annotated[
         int,
         typer.Option(

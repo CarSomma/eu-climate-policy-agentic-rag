@@ -1,11 +1,14 @@
 """Validated data models crossing module boundaries."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 from eu_climate_policy_rag.core.types import PipelineFetchResult
+
+# Default OpenAI model for every agent and CLI in the project.
+DEFAULT_MODEL: Final = "gpt-5.4-mini"
 
 
 class ProjectModel(BaseModel):
@@ -111,7 +114,7 @@ class PipelineConfigModel(ProjectModel):
 
     source_url: str | HttpUrl
     limit: int | None = Field(default=None, ge=1)
-    model: str = Field(default="gpt-5.4-mini", min_length=1)
+    model: str = Field(default=DEFAULT_MODEL, min_length=1)
     max_turns: int = Field(default=12, ge=1)
     output_directory: Path = Path("climate_policy_docs")
     fetch_all: bool = False
@@ -122,7 +125,7 @@ class IngestionConfigModel(ProjectModel):
 
     input_directory: Path = Path("climate_policy_docs")
     output_path: Path = Path("data/eu_climate_policy.json")
-    model: str = Field(default="gpt-5.4-mini", min_length=1)
+    model: str = Field(default=DEFAULT_MODEL, min_length=1)
     max_turns: int = Field(default=50, ge=1)
     chunk: bool = False
     chunk_size: int = Field(default=2000, ge=1)
@@ -142,7 +145,7 @@ class RagConfigModel(ProjectModel):
         "gpt-4-turbo-preview",
         "gpt-4",
         "gpt-3.5-turbo",
-    ] = "gpt-5.4-mini"
+    ] = DEFAULT_MODEL
     num_results: int = Field(default=5, ge=1)
     instructions: str = Field(default="", min_length=0)
     max_chars_per_doc: int = Field(default=2000, ge=100)

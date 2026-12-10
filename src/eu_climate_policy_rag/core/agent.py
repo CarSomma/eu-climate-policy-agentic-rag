@@ -7,8 +7,10 @@ from typing import Any
 from openai import OpenAI
 
 from eu_climate_policy_rag.core.agent_loop import OpenAIResponsesToolLoop
+from eu_climate_policy_rag.core.llm_client import LLMClient
 from eu_climate_policy_rag.core.logging_utils import get_logger
 from eu_climate_policy_rag.core.metrics import ResponseUsageTracker
+from eu_climate_policy_rag.core.models import DEFAULT_MODEL
 from eu_climate_policy_rag.core.tools import (
     ToolExecutor,
 )
@@ -33,13 +35,13 @@ class AbstractAgent(ABC):
 
     def __init__(
         self,
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-4o-mini",
+        openai_client: LLMClient | None = None,
+        model: str = DEFAULT_MODEL,
         instructions: str = "",
         tools: Any | None = None,
         max_turns: int = 10,
     ) -> None:
-        self.openai_client = openai_client or OpenAI()
+        self.openai_client: LLMClient = openai_client or OpenAI()
         self.model = model
         self.instructions = instructions
         self.tools = tools or BaseToolRegistry()

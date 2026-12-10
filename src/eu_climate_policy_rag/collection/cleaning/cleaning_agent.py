@@ -2,14 +2,14 @@
 
 from typing import Any
 
-from openai import OpenAI
-
 from eu_climate_policy_rag.collection.cleaning.cleaning_toolbox import CleaningToolbox
 from eu_climate_policy_rag.collection.cleaning.cleaning_tools import (
     build_cleaning_tools,
 )
 from eu_climate_policy_rag.core.agent import AbstractAgent
+from eu_climate_policy_rag.core.llm_client import LLMClient
 from eu_climate_policy_rag.core.logging_utils import get_logger
+from eu_climate_policy_rag.core.models import DEFAULT_MODEL
 
 LOGGER = get_logger(__name__)
 
@@ -38,8 +38,8 @@ class CleaningCurationAgent(AbstractAgent):
 
     def __init__(
         self,
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-5.4-mini",
+        openai_client: LLMClient | None = None,
+        model: str = DEFAULT_MODEL,
         toolbox: CleaningToolbox | None = None,
     ) -> None:
         super().__init__(

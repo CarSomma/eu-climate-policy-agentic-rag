@@ -30,7 +30,7 @@ uv run eu-climate-ask --help
 #   QUESTION                    The question to ask the RAG assistant.
 #   --chroma-dir PATH           Vector store built by eu-climate-index. [default: data/chroma]
 #   --data PATH                 Search a JSON file instead (embedded in memory on every run).
-#   --model TEXT                OpenAI model to use.        [default: gpt-4o-mini]
+#   --model TEXT                OpenAI model to use.        [default: gpt-5.4-mini]
 #   --num-results INTEGER       Number of documents to retrieve per search. [default: 5]
 #   --max-chars-per-doc INTEGER Max characters per retrieved document.      [default: 2000]
 #   --max-turns INTEGER         Max agent turns before stopping.            [default: 10]

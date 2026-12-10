@@ -24,7 +24,11 @@ from eu_climate_policy_rag.collection.fetch_pipeline_steps import (
 )
 from eu_climate_policy_rag.collection.fetching.fetch_agent import DocumentFetchAgent
 from eu_climate_policy_rag.core.logging_utils import get_logger
-from eu_climate_policy_rag.core.models import PipelineConfigModel, PipelineResultModel
+from eu_climate_policy_rag.core.models import (
+    DEFAULT_MODEL,
+    PipelineConfigModel,
+    PipelineResultModel,
+)
 from eu_climate_policy_rag.core.types import DocumentCandidate
 
 LOGGER = get_logger(__name__)
@@ -37,7 +41,7 @@ async def run_fetch_pipeline(
     fetch_agent: DocumentFetchAgent | None = None,
     document_filter: DocumentFilter | None = None,
     limit: int | None = None,
-    model: str = "gpt-5.4-mini",
+    model: str = DEFAULT_MODEL,
     max_turns: int = 12,
     output_directory: str | Path = "climate_policy_docs",
 ) -> PipelineResultModel:
@@ -123,7 +127,7 @@ def run_cli(
             help="OpenAI model to use for document fetching.",
             show_default=True,
         ),
-    ] = "gpt-5.4-mini",
+    ] = DEFAULT_MODEL,
     max_turns: Annotated[
         int,
         typer.Option(

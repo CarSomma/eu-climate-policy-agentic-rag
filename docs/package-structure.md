@@ -28,6 +28,7 @@ Important modules:
 - `qa/retrieval.py`: the `Retriever` protocol the search tool depends on, and its ChromaDB implementation (`ChromaRetriever`)
 - `qa/vector_store.py`: the ChromaDB vector store (chunk text, metadata and all-MiniLM-L6-v2 embeddings in one collection, cosine distance) and the `eu-climate-index` CLI
 - `core/agent.py`: reusable base agent that connects OpenAI Responses calls to the shared tool loop
+- `core/llm_client.py`: the `LLMClient` protocol agents depend on (anything with `responses.create`), so the OpenAI client can be replaced in tests or by another provider
 - `core/agent_loop.py`: reusable OpenAI Responses function-calling loop
 - `core/tools/`: provider-neutral tool framework, including function tools,
   built-ins, schema providers, registry, executor, results, errors, and

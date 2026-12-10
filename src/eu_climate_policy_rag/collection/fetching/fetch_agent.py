@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-from openai import OpenAI
-
 from eu_climate_policy_rag.collection.document_quality import DocumentQualityCheck
 from eu_climate_policy_rag.collection.fetching.content_cache import ContentCache
 from eu_climate_policy_rag.collection.fetching.fetch_logging import (
@@ -16,7 +14,9 @@ from eu_climate_policy_rag.collection.fetching.fetch_logging import (
 from eu_climate_policy_rag.collection.fetching.fetch_toolbox import DocumentFetchToolbox
 from eu_climate_policy_rag.collection.fetching.fetch_tools import build_fetch_tools
 from eu_climate_policy_rag.core.agent import AbstractAgent
+from eu_climate_policy_rag.core.llm_client import LLMClient
 from eu_climate_policy_rag.core.logging_utils import get_logger
+from eu_climate_policy_rag.core.models import DEFAULT_MODEL
 from eu_climate_policy_rag.core.types import PageSnapshot
 
 LOGGER = get_logger(__name__)
@@ -61,8 +61,8 @@ class DocumentFetchAgent(AbstractAgent):
     def __init__(
         self,
         toolbox: DocumentFetchToolbox | None = None,
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-5.4-mini",
+        openai_client: LLMClient | None = None,
+        model: str = DEFAULT_MODEL,
         cache: ContentCache | None = None,
         quality_check: DocumentQualityCheck | None = None,
         output_directory: str | Path = "climate_policy_docs",

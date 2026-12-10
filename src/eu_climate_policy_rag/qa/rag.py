@@ -8,16 +8,17 @@ historical ``eu_climate_policy_rag.qa.rag`` import paths keep working.
 import json
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict, Unpack
 
 from chromadb.api.models.Collection import Collection
-from openai import OpenAI
 from pydantic import ValidationError
 
 from eu_climate_policy_rag.core.agent import AbstractAgent
+from eu_climate_policy_rag.core.llm_client import LLMClient
 from eu_climate_policy_rag.core.logging_utils import get_logger
 from eu_climate_policy_rag.core.metrics import DEFAULT_PRICING, ResponseUsageTracker
 from eu_climate_policy_rag.core.models import (
+    DEFAULT_MODEL,
     CleanedDocumentRecordModel,
     ClimateAnswerOutputModel,
     RagAnswerModel,
@@ -53,14 +54,32 @@ from eu_climate_policy_rag.qa.web_search import (
 LOGGER = get_logger(__name__)
 
 
+class AgentOptions(TypedDict, total=False):
+    """Agent settings shared by the ``from_json`` and ``from_chroma`` factories.
+
+    Each key matches a keyword argument of ``ClimatePolicyAgent.__init__``,
+    where the defaults live (PEP 692 ``**kwargs: Unpack[...]`` typing).
+    """
+
+    openai_client: LLMClient | None
+    model: str
+    instructions: str | None
+    num_results: int
+    max_chars_per_doc: int
+    max_turns: int
+    enable_web_search: bool
+    web_search_location: dict[str, str] | None
+    web_allowed_domains: Sequence[str] | None
+
+
 class ClimatePolicyAgent(AbstractAgent):
     """Answer EU climate policy questions with an LLM-driven search loop."""
 
     def __init__(
         self,
         documents: Sequence[dict[str, Any]],
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-5.4-mini",
+        openai_client: LLMClient | None = None,
+        model: str = DEFAULT_MODEL,
         instructions: str | None = None,
         num_results: int = 5,
         max_chars_per_doc: int = 2000,
@@ -122,61 +141,32 @@ class ClimatePolicyAgent(AbstractAgent):
 
     @classmethod
     def from_json(
-        cls,
-        path: str | Path,
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-5.4-mini",
-        instructions: str | None = None,
-        num_results: int = 5,
-        max_chars_per_doc: int = 2000,
-        max_turns: int = 10,
-        enable_web_search: bool = False,
-        web_search_location: dict[str, str] | None = None,
-        web_allowed_domains: Sequence[str] | None = DEFAULT_WEB_ALLOWED_DOMAINS,
+        cls, path: str | Path, **options: Unpack[AgentOptions]
     ) -> "ClimatePolicyAgent":
-        """Load cleaned JSON records and build a configured RAG agent."""
+        """Load cleaned JSON records and build a configured RAG agent.
+
+        ``options`` are the keyword arguments of ``__init__`` (see
+        ``AgentOptions``); omitted ones keep the constructor defaults.
+        """
         with Path(path).open(encoding="utf-8") as file:
             documents = json.load(file)
-        return cls(
-            documents=documents,
-            openai_client=openai_client,
-            model=model,
-            instructions=instructions,
-            num_results=num_results,
-            max_chars_per_doc=max_chars_per_doc,
-            max_turns=max_turns,
-            enable_web_search=enable_web_search,
-            web_search_location=web_search_location,
-            web_allowed_domains=web_allowed_domains,
-        )
+        return cls(documents=documents, **options)
 
     @classmethod
     def from_chroma(
         cls,
         persist_directory: str | Path = DEFAULT_CHROMA_DIR,
-        openai_client: OpenAI | None = None,
-        model: str = "gpt-5.4-mini",
-        instructions: str | None = None,
-        num_results: int = 5,
-        max_chars_per_doc: int = 2000,
-        max_turns: int = 10,
-        enable_web_search: bool = False,
-        web_search_location: dict[str, str] | None = None,
-        web_allowed_domains: Sequence[str] | None = DEFAULT_WEB_ALLOWED_DOMAINS,
+        **options: Unpack[AgentOptions],
     ) -> "ClimatePolicyAgent":
-        """Open the stored ChromaDB vector store and build an agent that searches it."""
+        """Open the stored ChromaDB vector store and build an agent that searches it.
+
+        ``options`` are the keyword arguments of ``__init__`` (see
+        ``AgentOptions``); omitted ones keep the constructor defaults.
+        """
         return cls(
             documents=[],
-            openai_client=openai_client,
-            model=model,
-            instructions=instructions,
-            num_results=num_results,
-            max_chars_per_doc=max_chars_per_doc,
-            max_turns=max_turns,
-            enable_web_search=enable_web_search,
-            web_search_location=web_search_location,
-            web_allowed_domains=web_allowed_domains,
             retriever=ChromaRetriever.from_directory(persist_directory),
+            **options,
         )
 
     def search(self, query: str) -> list[dict[str, Any]]:
