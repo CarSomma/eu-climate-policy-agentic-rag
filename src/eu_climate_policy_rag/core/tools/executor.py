@@ -94,12 +94,6 @@ class ToolExecutor:
                     context,
                     timeout_seconds=timeout_seconds,
                 )
-                return ToolResult.success(
-                    tool_name=name,
-                    value=value,
-                    call_id=call_id,
-                    metadata=context.metadata,
-                )
             except TimeoutError as exc:
                 if attempt > max_retries:
                     return self._handle_error(
@@ -118,6 +112,14 @@ class ToolExecutor:
                         cause=exc,
                         middleware=self.middleware,
                     )
+            else:
+                # Outside the try: a failure building the result is not retried.
+                return ToolResult.success(
+                    tool_name=name,
+                    value=value,
+                    call_id=call_id,
+                    metadata=context.metadata,
+                )
 
         # The last attempt either returns success or returns the error above.
         msg = "Retry loop ended without a result."
