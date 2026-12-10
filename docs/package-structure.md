@@ -18,7 +18,12 @@ Important modules:
 - `collection/document_quality.py`: quality checks for fetched and cleaned document content
 - `collection/document_urls.py`: URL normalization, document detection, and filename helpers
 - `collection/fetching/fetch_tools.py` and `collection/cleaning/cleaning_tools.py`: collection-specific native function-tool builders
-- `qa/rag.py`: agentic RAG orchestration with an LLM-driven tool loop, `RagAnswerModel` responses, and the `eu-climate-ask` CLI (`ClimatePolicyAgent`)
+- `qa/rag.py`: agentic RAG orchestration with an LLM-driven tool loop and `RagAnswerModel` responses (`ClimatePolicyAgent`); re-exports the names below so older imports keep working
+- `qa/prompts.py`: the agent's system prompts, with and without web search
+- `qa/web_search.py`: the official-domain allowlist and the builder for the built-in `web_search` tool schema
+- `qa/citations.py`: removal of the model's private-use web citation tokens from answers
+- `qa/rendering.py`: Rich terminal rendering of an answer and its sources
+- `qa/cli.py`: the `eu-climate-ask` CLI
 - `qa/tools.py`: class-based RAG tools, including the `search_documents` ChromaDB tool and prompt context formatting
 - `qa/vector_store.py`: the ChromaDB vector store (chunk text, metadata and all-MiniLM-L6-v2 embeddings in one collection, cosine distance) and the `eu-climate-index` CLI
 - `core/agent.py`: reusable base agent that connects OpenAI Responses calls to the shared tool loop
