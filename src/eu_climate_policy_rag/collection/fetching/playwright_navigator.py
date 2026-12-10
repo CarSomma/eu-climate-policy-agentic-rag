@@ -1,9 +1,12 @@
 """Shared Playwright navigation helpers for collection workflows."""
 
 from types import TracebackType
-from typing import Any
+from typing import Any, Literal
 
 from playwright.async_api import Browser, BrowserContext, Page, async_playwright
+
+# Load states accepted by Playwright's ``page.goto(wait_until=...)``.
+type WaitUntil = Literal["commit", "domcontentloaded", "load", "networkidle"]
 
 
 class PlaywrightNavigator:
@@ -12,11 +15,11 @@ class PlaywrightNavigator:
     def __init__(
         self,
         headless: bool = True,
-        wait_until: str = "networkidle",
+        wait_until: WaitUntil = "networkidle",
         default_wait_ms: int = 0,
     ) -> None:
         self.headless = headless
-        self.wait_until = wait_until
+        self.wait_until: WaitUntil = wait_until
         self.default_wait_ms = default_wait_ms
         self._playwright: Any = None
         self._browser: Browser | None = None
@@ -45,7 +48,7 @@ class PlaywrightNavigator:
             )
         return self._browser
 
-    async def new_context(self, **kwargs: object) -> BrowserContext:
+    async def new_context(self, **kwargs: Any) -> BrowserContext:
         """Create a browser context for workflows that need requests or downloads."""
         return await self.browser.new_context(**kwargs)
 

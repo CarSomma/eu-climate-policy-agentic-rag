@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
+from typing import Any
 
 from eu_climate_policy_rag.core.tools.builtin import BuiltinTool
 from eu_climate_policy_rag.core.tools.function import FunctionTool
@@ -13,13 +14,16 @@ from eu_climate_policy_rag.core.tools.middleware import ToolMiddleware
 class ToolRegistry:
     """Immutable catalog of local function tools and provider built-ins."""
 
-    function_tools: Sequence[FunctionTool[object, object]] = field(
-        default_factory=tuple
-    )
+    function_tools: Sequence[FunctionTool[Any, Any]] = field(default_factory=tuple)
     builtin_tools: Sequence[BuiltinTool | Mapping[str, object]] = field(
         default_factory=tuple
     )
     middleware: Sequence[ToolMiddleware] = field(default_factory=tuple)
+    _function_map: dict[str, FunctionTool[Any, Any]] = field(
+        init=False, repr=False, compare=False
+    )
+    _builtins: tuple[BuiltinTool, ...] = field(init=False, repr=False, compare=False)
+    _builtin_types: set[str] = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         function_map = {tool.name: tool for tool in self.function_tools}
@@ -64,11 +68,11 @@ class ToolRegistry:
         """Return normalized provider built-in tool configs."""
         return tuple(self._builtins)
 
-    def get_function(self, name: str) -> FunctionTool[object, object] | None:
+    def get_function(self, name: str) -> FunctionTool[Any, Any] | None:
         """Return a local function tool by name."""
         return self._function_map.get(name)
 
-    def get(self, name: str) -> FunctionTool[object, object] | None:
+    def get(self, name: str) -> FunctionTool[Any, Any] | None:
         """Compatibility alias for local function lookup."""
         return self.get_function(name)
 

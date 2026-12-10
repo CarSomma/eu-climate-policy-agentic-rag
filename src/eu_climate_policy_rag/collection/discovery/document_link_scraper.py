@@ -1,7 +1,7 @@
 """Discover official document links from EU climate policy pages."""
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, cast
 
 from eu_climate_policy_rag.collection.fetching.playwright_navigator import (
     PlaywrightNavigator,
@@ -59,7 +59,7 @@ def _normalize_sections(
 ) -> dict[str, list[Link]]:
     return {
         section: [
-            LinkModel.model_validate(link).model_dump(exclude_none=True)
+            cast("Link", LinkModel.model_validate(link).model_dump(exclude_none=True))
             for link in links
             if link.get("text") and link.get("href")
         ]

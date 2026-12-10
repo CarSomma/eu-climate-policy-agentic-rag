@@ -102,11 +102,13 @@ class ClimatePolicyAgent(AbstractAgent):
                 WEB_SEARCH_INSTRUCTIONS if enable_web_search else DEFAULT_INSTRUCTIONS
             )
 
-        self.config = RagConfigModel(
-            model=model,
-            num_results=num_results,
-            instructions=instructions,
-            max_chars_per_doc=max_chars_per_doc,
+        self.config = RagConfigModel.model_validate(
+            {
+                "model": model,
+                "num_results": num_results,
+                "instructions": instructions,
+                "max_chars_per_doc": max_chars_per_doc,
+            }
         )
         self.search_tool = search_tool or SearchDocumentsTool(
             documents=self.documents,

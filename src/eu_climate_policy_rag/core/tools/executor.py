@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from inspect import isawaitable, iscoroutinefunction
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -62,7 +63,7 @@ class ToolExecutor:
         call_id: str | None = None,
         error_mode: ErrorMode = "return",
         timeout_seconds: float | None = None,
-    ) -> ToolResult[object]:
+    ) -> ToolResult[Any]:
         """Validate and execute a registered function tool asynchronously."""
         context = ToolContext(tool_name=name, raw_arguments=args, call_id=call_id)
         context.attempt = 1
@@ -93,7 +94,12 @@ class ToolExecutor:
                     context,
                     timeout_seconds=timeout_seconds,
                 )
-                break
+                return ToolResult.success(
+                    tool_name=name,
+                    value=value,
+                    call_id=call_id,
+                    metadata=context.metadata,
+                )
             except TimeoutError as exc:
                 if attempt > max_retries:
                     return self._handle_error(
@@ -113,12 +119,9 @@ class ToolExecutor:
                         middleware=self.middleware,
                     )
 
-        return ToolResult.success(
-            tool_name=name,
-            value=value,
-            call_id=call_id,
-            metadata=context.metadata,
-        )
+        # The last attempt either returns success or returns the error above.
+        msg = "Retry loop ended without a result."
+        raise AssertionError(msg)
 
     def run_sync(
         self,
@@ -127,7 +130,7 @@ class ToolExecutor:
         *,
         call_id: str | None = None,
         error_mode: ErrorMode = "return",
-    ) -> ToolResult[object]:
+    ) -> ToolResult[Any]:
         """Validate and execute a registered function tool synchronously."""
         context = ToolContext(tool_name=name, raw_arguments=args, call_id=call_id)
         context.attempt = 1
@@ -172,11 +175,11 @@ class ToolExecutor:
 
     def _validate_arguments(
         self,
-        tool: FunctionTool[object, object],
+        tool: FunctionTool[Any, Any],
         args: Mapping[str, object],
         context: ToolContext,
         error_mode: ErrorMode,
-    ) -> Mapping[str, object] | ToolResult[object]:
+    ) -> Mapping[str, object] | ToolResult[Any]:
         try:
             current_args = args
             for item in self.middleware:
@@ -223,7 +226,7 @@ class ToolExecutor:
 
     async def _call_async_tool(
         self,
-        tool: FunctionTool[object, object],
+        tool: FunctionTool[Any, Any],
         args: Mapping[str, object],
         context: ToolContext,
         *,
@@ -276,7 +279,7 @@ class ToolExecutor:
         *,
         cause: Exception | None = None,
         middleware: list[ToolMiddleware] | None = None,
-    ) -> ToolResult[object]:
+    ) -> ToolResult[Any]:
         for item in middleware or []:
             item.on_error(context, error)
         if error_mode == "raise":

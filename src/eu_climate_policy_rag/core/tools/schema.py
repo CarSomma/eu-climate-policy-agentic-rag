@@ -31,6 +31,9 @@ def normalize_openai_schema(schema: Mapping[str, object]) -> dict[str, object]:
     if not isinstance(definitions, dict):
         definitions = {}
     normalized = _normalize_node(working, definitions, ref_stack=())
+    if not isinstance(normalized, dict):
+        msg = "Normalized tool schema must be a JSON object."
+        raise TypeError(msg)
     if normalized.get("type") != "object":
         normalized["type"] = "object"
     return normalized

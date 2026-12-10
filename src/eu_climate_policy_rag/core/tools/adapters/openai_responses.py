@@ -2,6 +2,7 @@
 
 import re
 from copy import deepcopy
+from typing import Any
 
 from eu_climate_policy_rag.core.tools.errors import SchemaGenerationError
 from eu_climate_policy_rag.core.tools.function import FunctionTool
@@ -18,12 +19,12 @@ class OpenAIResponsesSchemaCompiler:
     def __init__(self) -> None:
         self._function_tool_cache: dict[
             int,
-            tuple[FunctionTool[object, object], dict[str, object]],
+            tuple[FunctionTool[Any, Any], dict[str, object]],
         ] = {}
 
     def compile_function_tool(
         self,
-        tool: FunctionTool[object, object],
+        tool: FunctionTool[Any, Any],
     ) -> dict[str, object]:
         """Return a function tool config in OpenAI Responses API format."""
         cache_key = id(tool)
@@ -86,6 +87,6 @@ class OpenAIResponsesToolAdapter:
         return self.tools
 
     @staticmethod
-    def to_function_call_output(result: ToolResult[object]) -> dict[str, object]:
+    def to_function_call_output(result: ToolResult[Any]) -> dict[str, object]:
         """Convert a structured tool result to a Responses function_call_output."""
         return result.to_responses_output()

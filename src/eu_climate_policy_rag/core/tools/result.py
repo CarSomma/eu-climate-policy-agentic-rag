@@ -3,6 +3,7 @@
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -50,7 +51,7 @@ class ToolResult[ResultT]:
         error: BaseException,
         call_id: str | None = None,
         metadata: dict[str, object] | None = None,
-    ) -> "ToolResult[object]":
+    ) -> "ToolResult[Any]":
         """Create a failed JSON-mode tool result."""
         payload = ToolErrorPayload.from_exception(error)
         output = json.dumps({"ok": False, "error": payload.to_dict()})

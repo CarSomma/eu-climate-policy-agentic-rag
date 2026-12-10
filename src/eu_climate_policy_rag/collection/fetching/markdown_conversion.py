@@ -1,7 +1,7 @@
 """Markdown conversion helpers for fetched content."""
 
 import io
-import os
+from pathlib import Path
 
 from markitdown import MarkItDown
 
@@ -16,13 +16,21 @@ class MarkdownConverter:
 
     def convert_cached(self, cached: CachedContent) -> str:
         """Convert one cached HTML or file payload to Markdown."""
-        if cached["format"] == "html":
+        if cached.get("format") == "html":
+            html = cached.get("html")
+            if html is None:
+                msg = "Cached HTML content has no 'html' field."
+                raise ValueError(msg)
             converted = self.converter.convert_stream(
-                io.BytesIO(cached["html"].encode("utf-8")),
+                io.BytesIO(html.encode("utf-8")),
                 file_extension=".html",
             )
             return converted.markdown
 
-        converted = self.converter.convert(cached["tmp_path"])
-        os.unlink(cached["tmp_path"])
+        tmp_path = cached.get("tmp_path")
+        if tmp_path is None:
+            msg = "Cached file content has no 'tmp_path' field."
+            raise ValueError(msg)
+        converted = self.converter.convert(tmp_path)
+        Path(tmp_path).unlink()
         return converted.markdown

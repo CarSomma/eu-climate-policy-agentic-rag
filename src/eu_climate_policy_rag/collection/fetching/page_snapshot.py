@@ -1,7 +1,7 @@
 """Browser-backed page snapshot inspection."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from eu_climate_policy_rag.collection.document_urls import (
     filename_from_url,
@@ -35,17 +35,19 @@ class PageSnapshotInspector:
         if is_document_url(url):
             filename = filename_from_url(url)
             LOGGER.info("URL is a direct document download: %s", filename)
-            return PageSnapshotModel(
-                title=filename,
-                url=url,
-                links=[{"text": filename, "href": url}],
-                buttons=[],
-                download_buttons=[],
-                has_downloadable_documents=True,
-                has_download_buttons=False,
-                document_links=[{"text": filename, "href": url}],
-                note="Direct download URL; fetch it with click_and_capture.",
-            ).model_dump(exclude_none=True)
+            return _validated_snapshot(
+                {
+                    "title": filename,
+                    "url": url,
+                    "links": [{"text": filename, "href": url}],
+                    "buttons": [],
+                    "download_buttons": [],
+                    "has_downloadable_documents": True,
+                    "has_download_buttons": False,
+                    "document_links": [{"text": filename, "href": url}],
+                    "note": "Direct download URL; fetch it with click_and_capture.",
+                }
+            )
 
         async with self.navigator_factory(
             default_wait_ms=self.default_wait_ms,
@@ -70,16 +72,24 @@ class PageSnapshotInspector:
             len(download_buttons),
         )
 
-        return PageSnapshotModel(
-            title=snapshot["title"],
-            url=snapshot["url"],
-            links=links,
-            buttons=snapshot.get("buttons", []),
-            download_buttons=download_buttons,
-            has_downloadable_documents=bool(document_links),
-            has_download_buttons=bool(download_buttons),
-            document_links=document_links,
-        ).model_dump(exclude_none=True)
+        return _validated_snapshot(
+            {
+                "title": snapshot["title"],
+                "url": snapshot["url"],
+                "links": links,
+                "buttons": snapshot.get("buttons", []),
+                "download_buttons": download_buttons,
+                "has_downloadable_documents": bool(document_links),
+                "has_download_buttons": bool(download_buttons),
+                "document_links": document_links,
+            }
+        )
+
+
+def _validated_snapshot(raw: dict[str, Any]) -> PageSnapshot:
+    """Validate a raw snapshot with ``PageSnapshotModel`` and return it as a dict."""
+    model = PageSnapshotModel.model_validate(raw)
+    return cast("PageSnapshot", model.model_dump(exclude_none=True))
 
 
 def collect_document_links(

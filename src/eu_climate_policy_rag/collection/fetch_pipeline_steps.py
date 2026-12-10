@@ -67,7 +67,7 @@ async def fetch_document_candidate(
         }
 
 
-def count_fetched(results: Sequence[Mapping[str, str]]) -> int:
+def count_fetched(results: Sequence[PipelineFetchResult]) -> int:
     """Count successful fetch result records."""
     return sum(1 for result in results if result["status"] == "fetched")
 

@@ -13,12 +13,15 @@ class SchemaProvider[InputT](Protocol):
 
     def json_schema(self) -> Mapping[str, object]:
         """Return a JSON Schema-like mapping for the tool input."""
+        ...
 
     def validate(self, raw_args: Mapping[str, object]) -> InputT:
         """Validate raw tool arguments."""
+        ...
 
     def dump_validated(self, input_obj: InputT) -> Mapping[str, object]:
         """Dump a validated input object into a mapping."""
+        ...
 
 
 class PydanticSchemaProvider[InputT]:

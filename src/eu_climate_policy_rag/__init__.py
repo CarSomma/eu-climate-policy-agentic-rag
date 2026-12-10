@@ -1,5 +1,7 @@
 """Reusable building blocks for the EU climate policy RAG project."""
 
+from typing import TYPE_CHECKING
+
 from eu_climate_policy_rag.collection.cleaning.rag_dataset_ingestion import (
     CleaningCurationAgent,
     CleaningToolbox,
@@ -21,6 +23,12 @@ from eu_climate_policy_rag.core.models import (
 )
 from eu_climate_policy_rag.qa.rag import ClimatePolicyAgent
 
+if TYPE_CHECKING:
+    from eu_climate_policy_rag.collection.pipeline import (
+        discover_documents,
+        run_fetch_pipeline,
+    )
+
 __all__ = [
     "DOCUMENTATION_URL",
     "CleanedDocumentRecordModel",
@@ -41,7 +49,7 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> object:
     if name in {
         "discover_documents",
         "run_fetch_pipeline",

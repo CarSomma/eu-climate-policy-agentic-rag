@@ -39,17 +39,18 @@ class MarkdownFetchWorkflow:
             LOGGER.error("Unknown content_id requested: %s", content_id)
             return {"error": f"content_id '{content_id}' not found in cache"}
 
-        LOGGER.info("Converting cached %s content to Markdown", cached["format"])
+        title = cached.get("title", "")
+        LOGGER.info("Converting cached %s content to Markdown", cached.get("format"))
         markdown = self.converter.convert_cached(cached)
 
         markdown_id = self.cache.add(
             {
                 "markdown": markdown,
-                "title": cached["title"],
+                "title": title,
                 "content_hash": hash_markdown_content(markdown),
             }
         )
-        preselection = self.quality_check.assess(cached["title"], markdown)
+        preselection = self.quality_check.assess(title, markdown)
         LOGGER.info(
             "Converted %s characters; preselection=%s",
             len(markdown),
@@ -57,7 +58,7 @@ class MarkdownFetchWorkflow:
         )
         return {
             "markdown_id": markdown_id,
-            "title": cached["title"],
+            "title": title,
             "length": len(markdown),
             "preview": markdown[:800],
             "preselection": {
@@ -79,11 +80,14 @@ class MarkdownFetchWorkflow:
             LOGGER.error("Unknown markdown_id requested: %s", markdown_id)
             return {"error": f"markdown_id '{markdown_id}' not found in cache"}
 
-        markdown = cached["markdown"]
+        markdown = cached.get("markdown")
+        if markdown is None:
+            LOGGER.error("Cached item %s holds no Markdown", markdown_id)
+            return {"error": f"'{markdown_id}' is not a markdown_id"}
         output_dir = Path(directory)
         LOGGER.info("Saving Markdown candidate to %s", output_dir)
         preselection = self.quality_check.assess(
-            cached["title"],
+            cached.get("title", ""),
             markdown,
             existing_hashes=self.store.existing_hashes(output_dir),
         )
