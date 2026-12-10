@@ -274,3 +274,9 @@ def __getattr__(name: str) -> Any:
         return getattr(cli, name)
     msg = f"module {__name__!r} has no attribute {name!r}"
     raise AttributeError(msg)
+
+
+if __name__ == "__main__":
+    from eu_climate_policy_rag.qa.cli import app
+
+    app()
