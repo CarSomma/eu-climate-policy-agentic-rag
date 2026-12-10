@@ -15,20 +15,16 @@ from eu_climate_policy_rag.core.tools import (
     ToolContext,
     ToolMiddleware,
 )
-from eu_climate_policy_rag.qa.vector_store import search_collection, write_records
+from eu_climate_policy_rag.qa.retrieval import ChromaRetriever, Retriever
 
 
 class SearchDocumentsTool:
-    """Search a ChromaDB collection and format results for LLM tool output.
+    """Search documents through a ``Retriever`` and format results for the LLM.
 
-    The collection stores each chunk's embedding together with its text and
-    metadata (see ``vector_store.py``), so results come straight from Chroma.
-    Pass a stored ``collection`` (the CLI opens ``data/chroma``), or pass
-    ``documents`` to embed them into a temporary in-memory collection.
-
-    Results are ranked by cosine distance. Vector search always returns the
-    nearest records, so a query unrelated to the corpus still gets results; the
-    LLM decides whether they are relevant.
+    Pass any ``retriever`` that follows the ``Retriever`` protocol. As a
+    shortcut, pass a stored ChromaDB ``collection`` (the CLI opens
+    ``data/chroma``), or pass ``documents`` to embed them into a temporary
+    in-memory collection; both build a ``ChromaRetriever``.
     """
 
     name = "search_documents"
@@ -45,14 +41,18 @@ class SearchDocumentsTool:
         max_chars_per_doc: int = 2000,
         collection: Collection | None = None,
         embedding_function: Any | None = None,
+        retriever: Retriever | None = None,
     ) -> None:
+        """Configure result size and the retrieval backend."""
         self.num_results = num_results
         self.max_chars_per_doc = max_chars_per_doc
-        if collection is None:
-            collection = write_records(
-                list(documents), embedding_function=embedding_function
+        if retriever is None:
+            retriever = (
+                ChromaRetriever(collection)
+                if collection is not None
+                else ChromaRetriever.from_documents(documents, embedding_function)
             )
-        self.collection = collection
+        self.retriever = retriever
         self.function_tool = FunctionTool(
             name=self.name,
             description=self.description,
@@ -68,7 +68,7 @@ class SearchDocumentsTool:
     def search(self, query: str) -> list[dict[str, Any]]:
         """Return ranked local documents for a query."""
         validated = SearchDocumentsInputModel(query=query)
-        return search_collection(self.collection, validated.query, self.num_results)
+        return self.retriever.search(validated.query, self.num_results)
 
     def run(self, query: str) -> SearchDocumentsResultModel:
         """Run the search tool and return structured, validated output."""

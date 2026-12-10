@@ -24,7 +24,8 @@ Important modules:
 - `qa/citations.py`: removal of the model's private-use web citation tokens from answers
 - `qa/rendering.py`: Rich terminal rendering of an answer and its sources
 - `qa/cli.py`: the `eu-climate-ask` CLI
-- `qa/tools.py`: class-based RAG tools, including the `search_documents` ChromaDB tool and prompt context formatting
+- `qa/tools.py`: class-based RAG tools, including the `search_documents` tool and prompt context formatting
+- `qa/retrieval.py`: the `Retriever` protocol the search tool depends on, and its ChromaDB implementation (`ChromaRetriever`)
 - `qa/vector_store.py`: the ChromaDB vector store (chunk text, metadata and all-MiniLM-L6-v2 embeddings in one collection, cosine distance) and the `eu-climate-index` CLI
 - `core/agent.py`: reusable base agent that connects OpenAI Responses calls to the shared tool loop
 - `core/agent_loop.py`: reusable OpenAI Responses function-calling loop

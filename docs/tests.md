@@ -33,6 +33,7 @@ tests/
 │   ├── test_models.py
 │   ├── test_openai_responses_adapter.py # OpenAI Responses tool schema adapter
 │   ├── test_rag_validation.py     # Model validation (Pydantic)
+│   ├── test_retrieval.py          # Retriever protocol injection
 │   ├── test_tool_executor.py       # ToolExecutor sync/async behavior
 │   ├── test_tool_framework.py      # FunctionTool, ToolRegistry, built-ins
 │   ├── test_tool_middleware.py     # Tool middleware lifecycle hooks

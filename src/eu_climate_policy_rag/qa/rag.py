@@ -36,6 +36,7 @@ from eu_climate_policy_rag.qa.prompts import (
 )
 from eu_climate_policy_rag.qa.rendering import ANSWER_THEME as ANSWER_THEME
 from eu_climate_policy_rag.qa.rendering import print_answer as print_answer
+from eu_climate_policy_rag.qa.retrieval import ChromaRetriever, Retriever
 from eu_climate_policy_rag.qa.tools import (
     SearchDocumentsResultMiddleware,
     SearchDocumentsTool,
@@ -43,7 +44,7 @@ from eu_climate_policy_rag.qa.tools import (
 from eu_climate_policy_rag.qa.tools import (
     format_context_item as format_context_item,
 )
-from eu_climate_policy_rag.qa.vector_store import DEFAULT_CHROMA_DIR, open_collection
+from eu_climate_policy_rag.qa.vector_store import DEFAULT_CHROMA_DIR
 from eu_climate_policy_rag.qa.web_search import (
     DEFAULT_WEB_ALLOWED_DOMAINS,
     build_web_search_tool,
@@ -69,6 +70,7 @@ class ClimatePolicyAgent(AbstractAgent):
         web_search_location: dict[str, str] | None = None,
         web_allowed_domains: Sequence[str] | None = DEFAULT_WEB_ALLOWED_DOMAINS,
         collection: Collection | None = None,
+        retriever: Retriever | None = None,
     ) -> None:
         self.documents = [
             CleanedDocumentRecordModel.model_validate(document).model_dump()
@@ -92,6 +94,7 @@ class ClimatePolicyAgent(AbstractAgent):
             num_results=self.config.num_results,
             max_chars_per_doc=self.config.max_chars_per_doc,
             collection=collection,
+            retriever=retriever,
         )
         self._current_run_sources: list[str] = []
 
@@ -173,7 +176,7 @@ class ClimatePolicyAgent(AbstractAgent):
             enable_web_search=enable_web_search,
             web_search_location=web_search_location,
             web_allowed_domains=web_allowed_domains,
-            collection=open_collection(persist_directory),
+            retriever=ChromaRetriever.from_directory(persist_directory),
         )
 
     def search(self, query: str) -> list[dict[str, Any]]:
