@@ -214,6 +214,11 @@ class StructuredRagAnswerModel(ClimateAnswerOutputModel):
     """Structured answer returned by ``ClimatePolicyAgent.answer_structured``."""
 
     query: str = Field(min_length=1)
+    documents_searched: list[str] = Field(
+        default_factory=list,
+        description="Local documents the search tool returned during the run, "
+        "whether or not the answer cites them. Web pages are not included.",
+    )
     usage: UsageModel | None = None
 
 

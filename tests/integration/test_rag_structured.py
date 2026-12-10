@@ -40,6 +40,38 @@ def test_answer_structured_sends_strict_json_schema_and_parses_it(
     assert agent.text_format is None
 
 
+def test_answer_structured_lists_documents_searched(
+    sample_document, make_message_response, make_tool_call_response
+) -> None:
+    client = MagicMock()
+    client.responses.create.side_effect = [
+        make_tool_call_response("search_documents", {"query": "2030 target"}),
+        make_message_response(json.dumps(STRUCTURED)),
+    ]
+    agent = ClimatePolicyAgent([sample_document], openai_client=client)
+
+    result = agent.answer_structured("What is the 2030 target?")
+
+    # sources are what the model cited; documents_searched what search returned.
+    assert result.sources == ["Regulation (EU) 2021/1119"]
+    assert result.documents_searched == ["European Climate Law"]
+
+
+def test_answer_structured_fallback_lists_documents_searched(
+    sample_document, make_message_response, make_tool_call_response
+) -> None:
+    client = MagicMock()
+    client.responses.create.side_effect = [
+        make_tool_call_response("search_documents", {"query": "2030 target"}),
+        make_message_response("Agent stopped: max turns reached."),
+    ]
+    agent = ClimatePolicyAgent([sample_document], openai_client=client)
+
+    result = agent.answer_structured("What is the 2030 target?")
+
+    assert result.documents_searched == ["European Climate Law"]
+
+
 def test_plain_answer_sends_no_text_format(
     sample_document, make_message_response
 ) -> None:

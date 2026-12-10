@@ -235,21 +235,27 @@ class ClimatePolicyAgent(AbstractAgent):
             tracker, self.usage_tracker = self.usage_tracker, None
         usage = self._usage_summary(tracker)
         final_answer = strip_citation_markers(final_answer)
+        searched = list(dict.fromkeys(s for s in self._current_run_sources if s))
         try:
             output = ClimateAnswerOutputModel.model_validate_json(final_answer)
         except ValidationError:
             LOGGER.warning(
                 "Final answer was not valid structured JSON; returning it as text"
             )
-            sources = list(dict.fromkeys(s for s in self._current_run_sources if s))
             return StructuredRagAnswerModel(
                 query=query,
                 answer=final_answer,
                 targets=[],
-                sources=sources,
+                sources=searched,
+                documents_searched=searched,
                 usage=usage,
             )
-        return StructuredRagAnswerModel(query=query, usage=usage, **output.model_dump())
+        return StructuredRagAnswerModel(
+            query=query,
+            usage=usage,
+            documents_searched=searched,
+            **output.model_dump(),
+        )
 
     def _usage_summary(self, tracker: ResponseUsageTracker) -> UsageModel:
         """Sum token use and estimated cost over every model call of one answer."""
