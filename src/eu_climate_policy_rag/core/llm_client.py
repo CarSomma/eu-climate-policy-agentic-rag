@@ -11,7 +11,7 @@ from typing import Any, Protocol
 class ResponsesAPI(Protocol):
     """The ``responses`` resource of an OpenAI-compatible client."""
 
-    def create(self, **kwargs: Any) -> Any:
+    def create(self, *args: Any, **kwargs: Any) -> Any:
         """Create one model response."""
         ...
 
